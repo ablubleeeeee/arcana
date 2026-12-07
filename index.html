@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#222C37" media="(prefers-color-scheme: dark)">
+<title>arcana</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="arcana">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* base branca; a paleta (vanilla cream, blush, rose, sage, sky, midnight) entra como complemento.
+   paleta: vanilla cream, blush petal, rosewood, sage leaf, misty sky, midnight lagoon.
+   layout: cabeçalho fino, conteúdo em cartões suaves, navegação fixa embaixo. */
+@font-face{font-family:"Milk";src:local("Milk"),local("Milk Regular"),local("Milk-Regular");font-weight:100 900}
+@font-face{font-family:"Baby Doll";src:local("Baby Doll"),local("BabyDoll"),local("Baby Doll Regular"),local("BabyDoll-Regular");font-weight:100 900}
+:root{--bg:#FFFFFF;--surface:#FFFFFF;--tint:#FFF7E6;--ink:#2D3A47;--muted:#66727F;--line:#E8DCC6;
+  --rose:#B46A72;--rosetx:#93515A;--onrose:#FFF7E6;--blush:#F7C8D3;--sage:#A8B58A;--sky:#A9B7C6;--night:#2D3A47;
+  --fm:"Fredoka",system-ui,sans-serif;--fb:"Fredoka",system-ui,sans-serif;--fs:"Fredoka",system-ui,sans-serif;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#222C37;--surface:#2D3A47;--tint:#364556;--ink:#FFF7E6;--muted:#B6C0CB;--line:#44556A;--rose:#C9808A;--rosetx:#F7C8D3;--onrose:#2D3A47;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#222C37;--surface:#2D3A47;--tint:#364556;--ink:#FFF7E6;--muted:#B6C0CB;--line:#44556A;--rose:#C9808A;--rosetx:#F7C8D3;--onrose:#2D3A47;color-scheme:dark}
+html{background:var(--bg)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:var(--fb);font-weight:500;font-size:.85rem;text-transform:lowercase;
+  padding-block:0 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:520px;margin:0 auto}
+svg{flex:none}
+.heb{font-family:"Noto Sans Hebrew","Arial Hebrew","David",system-ui,sans-serif;text-transform:none}
+.kao{font-family:system-ui,"Noto Sans","Segoe UI Symbol",sans-serif;font-weight:400}
+.sym,.rm{text-transform:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:520px;margin:0 auto;padding:14px 0 6px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;border-radius:14px;background:var(--tint);display:flex;align-items:center;justify-content:center}
+.brand b{display:block;font-family:var(--fs);font-weight:400;font-size:1.5rem;line-height:1}
+.brand small{display:block;color:var(--muted);font-size:.8rem}
+.hmoon{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:.68rem;text-align:right;line-height:1.2}
+h1{font-family:var(--fm);font-weight:600;font-size:1.55rem;margin:16px 0 2px;line-height:1.1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h1 .kao{color:var(--rose);font-size:.85rem}
+.sub{color:var(--muted);margin:0 0 12px;line-height:1.4}
+h2{font-family:var(--fm);font-weight:600;font-size:.95rem;margin:0 0 8px;display:flex;align-items:center;gap:8px;color:var(--rosetx)}
+h3{font-family:var(--fm);font-size:.7rem;color:var(--muted);margin:14px 0 6px;font-weight:600}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:22px;padding:14px;margin-bottom:12px}
+.card.tint,.info{background:var(--tint)}
+.info{border:1.5px solid var(--line);border-radius:22px;padding:14px;margin-bottom:12px}
+.chips,.addrow{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border:1.5px solid var(--sky);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-weight:700;font-size:.72rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px;position:relative;overflow:hidden;text-transform:lowercase}
+.chip.on{background:var(--blush);border-color:var(--rose);color:#2D3A47}
+.chip svg{width:14px;height:14px}
+.chip:active,.add:active{transform:scale(.97)}
+.add{border:0;border-radius:999px;background:var(--rose);color:var(--onrose);font:inherit;font-weight:700;padding:0 16px;font-size:.76rem;cursor:pointer;min-height:36px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.row{display:flex;gap:8px;align-items:stretch}
+textarea,select,input[type=text]{flex:1;min-width:0;width:100%;border:1.5px solid var(--sky);background:var(--surface);color:var(--ink);border-radius:16px;padding:9px 12px;font:inherit;font-size:.88rem}
+textarea{min-height:84px;resize:vertical}
+button:focus-visible,textarea:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--rose);outline-offset:2px}
+input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}
+.tag{display:inline-block;font-size:.66rem;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--blush);color:#6E3A43;margin:2px 4px 2px 0}
+.tag.g{background:var(--sage);color:#2D3A47}
+.tag.s{background:var(--sky);color:#2D3A47}
+.note{font-size:.72rem;color:var(--muted);margin-top:8px;line-height:1.45}
+.big{font-family:var(--fm);font-weight:600;font-size:1rem}
+.quote{font-family:var(--fm);font-size:1.02rem;line-height:1.4;color:var(--rosetx);margin:10px 0 4px}
+/* árvore */
+.tree{background:var(--surface);border:1.5px solid var(--line);border-radius:22px;padding:6px;margin-bottom:10px}
+.tree svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.tl{stroke:var(--sky);stroke-width:2.5;fill:none;stroke-linecap:round}
+.tl.on{stroke:var(--rose);stroke-width:5}
+.tl.me{stroke:var(--rose);stroke-width:4.5;opacity:.65}
+.pl.me rect{fill:var(--blush);stroke:var(--rose);stroke-width:2.5}
+.mine{fill:none;stroke:var(--rose);stroke-width:3.5;pointer-events:none}
+.leg{display:flex;gap:10px;align-items:flex-start;margin:6px 0;font-size:.82rem;line-height:1.4}.leg b{color:var(--rosetx)}
+.dotm{flex:none;width:12px;height:12px;border-radius:50%;border:3px solid var(--rose);margin-top:3px}
+.hit{stroke:transparent;stroke-width:22;fill:none;cursor:pointer}
+.sp{cursor:pointer}
+.sp circle.c{stroke:var(--ink);stroke-width:2}
+.sp.on circle.c{stroke:var(--rose);stroke-width:5}
+.today{fill:none;stroke:var(--rose);stroke-width:2.5;stroke-dasharray:4 4;pointer-events:none}
+.sn{font-family:var(--fm);font-size:12px;fill:var(--ink);paint-order:stroke;stroke:var(--surface);stroke-width:4px;text-anchor:middle;text-transform:lowercase}
+.snum{font-family:var(--fm);font-weight:600;font-size:15px;text-anchor:middle;dominant-baseline:central}
+.pl{cursor:pointer}
+.pl rect{fill:var(--surface);stroke:var(--sky);stroke-width:1.5}
+.pl.on rect{fill:var(--blush);stroke:var(--rose)}
+.pl text{font-size:12px;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.pl.on text{fill:#2D3A47}
+.info .tt{font-family:var(--fm);font-weight:600;font-size:1.05rem;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.info .he{font-size:1.2rem;color:var(--rosetx)}
+/* cartas */
+.cf{position:relative;aspect-ratio:2/3;border-radius:14px;border:3px double var(--rose);background:linear-gradient(165deg,var(--g1),var(--g2)) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 4px;color:#2D3A47;overflow:hidden;cursor:pointer;width:100%}
+.cf.m{--g1:#DCE5C8;--g2:#FFF7E6}.cf.d{--g1:#D3DCE6;--g2:#FFF7E6}.cf.s{--g1:#F9D6DE;--g2:#FFF7E6}
+.cf .cr{text-transform:none;font-family:var(--fm);font-size:.75em;letter-spacing:.08em;color:#93515A}
+.cf .ch{font-size:2.6em;line-height:1;color:#B46A72;font-family:"Noto Sans Hebrew","Arial Hebrew",system-ui,sans-serif;text-transform:none}
+.cf .cn{font-family:var(--fm);font-weight:600;font-size:.7em;text-align:center;line-height:1.1}
+.cf.big{font-size:1.3rem;max-width:230px;margin:0 auto;cursor:default}
+.cf.mid{font-size:.9rem}
+.cf.sm{font-size:.62rem}
+.cf.sm .ch{font-size:2em}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}
+.three .lab{text-align:center;font-family:var(--fm);font-size:.66rem;color:var(--muted);margin-bottom:4px}
+.three .nm{text-align:center;font-size:.7rem;margin-top:4px;font-weight:700}
+.dayc{display:flex;gap:14px;align-items:center}
+.dayc .cf{width:112px;flex:none}
+.legend{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 0;font-size:.68rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+/* diário e rituais */
+.moonrow{display:flex;gap:12px;align-items:center}
+.item{padding:12px 2px;border-top:1.5px dashed var(--line)}
+.item:first-of-type{border-top:0}
+.item .top2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.item .d{font-size:.7rem;color:var(--muted)}
+.item p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
+.x{border:0;background:transparent;color:var(--muted);font-size:1.1rem;cursor:pointer;width:28px;height:28px;border-radius:50%;margin-left:auto}
+.hrs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.hrs div{border:1.5px solid var(--line);border-radius:14px;padding:6px 4px;text-align:center;font-size:.66rem;color:var(--muted)}
+.hrs div b{display:block;color:var(--ink);font-size:.74rem;margin-top:2px}
+.hrs div.on{background:var(--blush);border-color:var(--rose)}
+.hrs div.on,.hrs div.on b{color:#2D3A47}
+.resh{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1.5px dashed var(--line)}
+.resh:first-of-type{border-top:0}
+.ck{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--rose);background:var(--surface);color:var(--onrose);font-size:1rem;cursor:pointer;padding:0}
+.resh.done .ck{background:var(--rose)}
+.resh .rt{flex:1;min-width:0}
+.resh .rt b{display:block;font-family:var(--fm)}
+.week{display:flex;gap:6px;margin-top:10px}
+.week div{flex:1;text-align:center;font-size:.62rem;color:var(--muted)}
+.week i{display:block;width:100%;aspect-ratio:1;max-width:30px;margin:0 auto 3px;border-radius:50%;border:1.5px solid var(--sky)}
+.week i.a1{background:var(--blush)}.week i.a2{background:var(--sage)}.week i.a3{background:var(--sky)}.week i.a4{background:var(--rose);border-color:var(--rose)}
+.sigv{display:flex;justify-content:center;margin:10px 0}
+#sgv svg{width:min(260px,100%);height:auto}
+.sigl{text-align:center;font-family:var(--fm);letter-spacing:.2em;color:var(--rosetx);min-height:1.3em}
+details.lore{border-top:1.5px dashed var(--line);padding:10px 0}
+details.lore:first-of-type{border-top:0}
+details.lore summary{font-family:var(--fm);font-weight:600;font-size:.9rem;cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+details.lore summary::-webkit-details-marker{display:none}
+details.lore summary::after{content:"+";margin-left:auto;color:var(--rose)}
+details.lore[open] summary::after{content:"–"}
+details.lore p{margin:8px 0 0;line-height:1.5}
+.empty{text-align:center;color:var(--muted);padding:20px 10px}
+.foot{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:18px 0 0}
+.orn{text-align:center;color:var(--rose);margin:16px 0 0;letter-spacing:.2em}
+/* navegação */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:2px;background:var(--surface);border-top:1.5px solid var(--line);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
+.nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:transparent;border-radius:14px;padding:6px 2px;font-family:var(--fm);font-weight:600;font-size:.64rem;color:var(--muted);cursor:pointer;text-transform:lowercase}
+.nav button.on{background:var(--blush);color:#2D3A47}
+#md{display:none;position:fixed;inset:0;background:rgba(34,44,55,.55);z-index:30;align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);color:var(--ink);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.tg{flex:none;width:38px;height:38px;border-radius:50%;border:1.5px solid var(--sky);background:var(--tint);color:var(--ink);font-size:1.15rem;cursor:pointer;padding:0;text-transform:none}
+.cf{aspect-ratio:14/25}
+input[type=date]{width:100%;border:1.5px solid var(--sky);background:var(--surface);color:var(--ink);border-radius:16px;padding:9px 12px;font:inherit;font-size:.88rem}
+.nav button{font-size:.58rem;padding:6px 0}
+.prof[hidden]{display:none}
+.prof{max-width:520px;margin:14px auto 0;background:var(--surface);border:1.5px solid var(--line);border-radius:22px;padding:14px}
+.prow{display:flex;align-items:center;gap:12px}
+.av{position:relative;flex:none;width:64px;height:64px;border-radius:50%;background:var(--tint) center/cover no-repeat;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+.pinfo{flex:1;min-width:0}
+.pinfo b{display:block;font-family:var(--fm);font-weight:600;font-size:1.25rem;line-height:1.1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pinfo span{display:block;color:var(--muted);font-size:.8rem;margin-top:3px}
+.avw{position:relative;flex:none}.dot{position:absolute;right:2px;bottom:4px;width:13px;height:13px;border-radius:50%;background:#3FBF6B;border:2px solid var(--surface)}
+.pin{display:block;width:100%;background:transparent;border:0;border-bottom:1.5px dashed transparent;padding:1px 0;margin:0;border-radius:0;font-family:inherit;color:var(--ink);outline:none;text-transform:none}
+.pin:focus,.pin:focus-visible{outline:none!important;box-shadow:none!important;background:transparent!important;border-top:0!important;border-left:0!important;border-right:0!important;border-bottom-color:var(--rose)}
+.pin.pn{font-family:var(--fm);font-weight:600;font-size:1.25rem;line-height:1.15}
+.pin.ps{color:var(--muted);font-size:.8rem;margin-top:3px}
+.pin::placeholder{color:var(--muted);opacity:.8}
+.pill.in{width:100%;border:1.5px solid transparent;font-family:inherit;outline:none;text-transform:none}
+.pill.in:focus{border-color:var(--rose)}
+.pill.in::placeholder{color:#6E3A43;opacity:.55;font-weight:500}
+.pfields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.fl{display:block;font-size:.62rem;letter-spacing:.08em;color:var(--muted);margin:0 0 4px 6px;text-transform:uppercase}
+.pill{display:block;text-align:center;background:var(--blush);color:#6E3A43;border-radius:999px;padding:7px 6px;font-weight:600;font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pnm{font-family:var(--fm);font-weight:600;font-size:1.25rem;line-height:1.15;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.psb{color:var(--muted);font-size:.8rem;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pp{display:none;position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(30px + env(safe-area-inset-bottom,0px))}
+.ppw{max-width:520px;margin:0 auto}
+.txt{display:block;width:100%;border:1.5px solid var(--sky);background:var(--surface);color:var(--ink);border-radius:16px;padding:9px 12px;font:inherit;font-size:.88rem;text-transform:none;box-sizing:border-box}
+.txt:focus{outline:none;border-color:var(--rose)}
+.fg{margin:0 0 10px}.fg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;align-items:center;gap:10px;margin:2px 0 10px;font-size:.8rem;color:var(--ink);cursor:pointer}.chk input{flex:none;width:20px!important;height:20px!important;min-width:20px;padding:0;margin:0;accent-color:var(--rose)}.chk span{flex:1;color:var(--ink);white-space:normal}
+.bigbtn{border:0;border-radius:999px;background:var(--rose);color:var(--onrose);font:inherit;font-weight:700;width:100%;padding:12px;font-size:.9rem;cursor:pointer}
+.wipe{display:block;margin:14px auto 0;background:none;border:0;color:var(--rosetx);text-decoration:underline;font:inherit;font-weight:700;cursor:pointer}
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.res .pill{white-space:normal}
+.pedit{margin-top:10px}
+.pedit summary{cursor:pointer;color:var(--rosetx);font-size:.76rem;list-style:none}
+.pedit summary::-webkit-details-marker{display:none}
+.pedit #pe{margin-top:8px}
+.sheet h2{font-size:1.1rem}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom,0px));background:var(--night);color:#FFF7E6;padding:10px 16px;border-radius:999px;font-size:.76rem;display:none;z-index:40;max-width:90%;text-align:center}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="prof"><div class="prow" onclick="openPerfil()" style="cursor:pointer"><div class="avw"><div class="av" id="av"><span id="logo"></span></div><i class="dot"></i></div><div class="pinfo"><div class="pnm" id="pname"></div><div class="psb" id="psub"></div></div><button class="tg" id="hb" onclick="event.stopPropagation();openMoon()" aria-label="fase da lua de hoje"></button><button class="tg" id="tg" onclick="event.stopPropagation();toggleTheme()" aria-label="alternar modo claro e escuro"></button></div><div class="pfields" id="pf"></div><div class="addrow"><button class="chip" onclick="openPerfil()">meu perfil e dados de nascimento ›</button></div></header>
+<main>
+  <h1 id="ttl"></h1><p class="sub" id="hsub"></p>
+  <div id="app"></div>
+  <div class="foot" id="foot"></div>
+  <div class="orn kao">✦ ✧ ✦</div>
+</main>
+<nav class="nav" id="tabs" aria-label="seções"></nav>
+<div id="pp"></div>
+<div id="md" onclick="if(event.target===this)closeModal()"><div class="sheet" id="sh"></div></div>
+<div id="toast" role="status"></div>
+<script src="deck.js"></script>
+<script>
+var SEPH=[
+ {id:1,n:'kether',he:'כתר',t:'a coroa',pl:'primum mobile',c:'#FBF7F0',tx:'o ponto único de onde tudo nasce, antes de qualquer forma. na leitura thelêmica lembra hadit (o ponto) dentro do espaço infinito de nuit, que fica além da árvore, nos três véus do negativo.'},
+ {id:2,n:'chokmah',he:'חכמה',t:'a sabedoria',pl:'zodíaco inteiro',c:'#D2D2D8',tx:'o impulso criador, a força pura que ainda não tem forma. o pai, o movimento de todo o zodíaco.'},
+ {id:3,n:'binah',he:'בינה',t:'o entendimento',pl:'saturno',c:'#7A645A',tc:'#fff',tx:'a grande mãe, que dá forma, limite e tempo à força que vem de cima. abaixo dela abre-se o abismo.'},
+ {id:4,n:'chesed',he:'חסד',t:'a misericórdia',pl:'júpiter',c:'#A9C3EC',tx:'ordem generosa, lei que protege e abundância organizada.'},
+ {id:5,n:'geburah',he:'גבורה',t:'a força',pl:'marte',c:'#E8949A',tx:'o corte que tira o que sobra: disciplina, justiça e coragem.'},
+ {id:6,n:'tiphareth',he:'תפארת',t:'a beleza',pl:'sol',c:'#F4DB86',tx:'o centro da árvore, o sol, onde todas as forças se equilibram. na thelema é onde se busca o conhecimento e a conversação com o santo anjo guardião.'},
+ {id:7,n:'netzach',he:'נצח',t:'a vitória',pl:'vênus',c:'#A5D9B1',tx:'desejo, arte, natureza e emoção em movimento.'},
+ {id:8,n:'hod',he:'הוד',t:'o esplendor',pl:'mercúrio',c:'#F3BC88',tx:'mente, linguagem, ciência e cerimônia.'},
+ {id:9,n:'yesod',he:'יסוד',t:'o fundamento',pl:'lua',c:'#BEA7E4',tx:'imaginação, inconsciente e sonhos: o espelho entre o invisível e o mundo.'},
+ {id:10,n:'malkuth',he:'מלכות',t:'o reino',pl:'terra',c:'#C2A488',tx:'o mundo material e o corpo, onde a árvore toca a terra e a obra se realiza.'}
+];
+var DAATH={n:'daath',he:'דעת',t:'o conhecimento',tx:'a sephirah invisível, o abismo que separa os três supernos do resto da árvore. atravessá-lo é morrer para o ego.'};
+var POS={1:[200,50],2:[320,130],3:[80,130],4:[320,270],5:[80,270],6:[200,330],7:[320,430],8:[80,430],9:[200,520],10:[200,640]};
+var PATHS=[[11,1,2],[12,1,3],[13,1,6],[14,2,3],[15,2,6],[16,2,4],[17,3,6],[18,3,5],[19,4,5],[20,4,6],[21,4,7],[22,5,6],[23,5,8],[24,6,7],[25,6,9],[26,6,8],[27,7,8],[28,7,9],[29,7,10],[30,8,9],[31,8,10],[32,9,10]];
+var LT={13:.64,27:.25};
+var CARDS=[
+ {r:'0',pt:'o louco',en:'the fool',he:'א',hn:'aleph',p:11,as:'ar',an:'ar',k:['inocência','salto','potencial','começo'],f:'o salto no vazio, a inocência que ainda não sabe o que pode dar errado.'},
+ {r:'I',pt:'o mago',en:'the magus',he:'ב',hn:'beth',p:12,as:'☿',an:'mercúrio',k:['vontade','palavra','habilidade','criação'],f:'a vontade posta em palavra e ação, a mente que traduz o espírito em obra.'},
+ {r:'II',pt:'a sacerdotisa',en:'the priestess',he:'ג',hn:'gimel',p:13,as:'☽',an:'lua',k:['intuição','véu','silêncio','mistério'],f:'o véu, o silêncio e a intuição. o que se sabe sem poder explicar.'},
+ {r:'III',pt:'a imperatriz',en:'the empress',he:'ד',hn:'daleth',p:14,as:'♀',an:'vênus',k:['beleza','fertilidade','amor','abundância'],f:'a beleza que cria: amor, corpo, fertilidade e prazer como força de vida.'},
+ {r:'IV',pt:'o imperador',en:'the emperor',he:'צ',hn:'tzaddi',p:28,as:'♈',an:'áries',k:['autoridade','estrutura','iniciativa','proteção'],f:'a vontade que ergue ordem: estrutura, proteção e iniciativa firme.',nt:'na thelema o imperador fica com tzaddi e a estrela com heh, ao contrário da golden dawn, seguindo uma frase do livro da lei.'},
+ {r:'V',pt:'o hierofante',en:'the hierophant',he:'ו',hn:'vav',p:16,as:'♉',an:'touro',k:['tradição','ensino','iniciação','ritual'],f:'o mestre e a tradição: o que se aprende em iniciação, em ritual e com guia.'},
+ {r:'VI',pt:'os amantes',en:'the lovers',he:'ז',hn:'zain',p:17,as:'♊',an:'gêmeos',k:['escolha','união','dualidade','alquimia'],f:'escolha e união. dois opostos se encontrando para formar algo novo.'},
+ {r:'VII',pt:'o carro',en:'the chariot',he:'ח',hn:'cheth',p:18,as:'♋',an:'câncer',k:['avanço','disciplina','proteção','vitória'],f:'avanço guiado pela disciplina. proteger o que importa enquanto se conquista.'},
+ {r:'VIII',pt:'ajuste',en:'adjustment',he:'ל',hn:'lamed',p:22,as:'♎',an:'libra',k:['equilíbrio','verdade','consequência','medida'],f:'equilíbrio, medida, consequência. cada ato recebe seu peso exato.',nt:'no baralho thoth, "ajuste" é o nome da justiça.'},
+ {r:'IX',pt:'o eremita',en:'the hermit',he:'י',hn:'yod',p:20,as:'♍',an:'virgem',k:['solidão','busca','discernimento','luz'],f:'a luz levada sozinho. recolhimento para enxergar com clareza.'},
+ {r:'X',pt:'fortuna',en:'fortune',he:'כ',hn:'kaph',p:21,as:'♃',an:'júpiter',k:['ciclos','sorte','mudança','expansão'],f:'a roda que gira: sorte, ciclo, mudança de maré.'},
+ {r:'XI',pt:'luxúria',en:'lust',he:'ט',hn:'teth',p:19,as:'♌',an:'leão',k:['paixão','coragem','êxtase','vitalidade'],f:'paixão e coragem sem culpa. a força vem do desejo domado, não negado.',nt:'no baralho thoth, "luxúria" é o nome da força.'},
+ {r:'XII',pt:'o enforcado',en:'the hanged man',he:'מ',hn:'mem',p:23,as:'água',an:'água',k:['entrega','suspensão','nova visão','sacrifício'],f:'entrega e perspectiva trocada. parar para ver de cabeça para baixo.'},
+ {r:'XIII',pt:'a morte',en:'death',he:'נ',hn:'nun',p:24,as:'♏',an:'escorpião',k:['fim','transformação','renovação','passagem'],f:'fim e transformação. o que apodrece para outra coisa nascer.'},
+ {r:'XIV',pt:'arte',en:'art',he:'ס',hn:'samekh',p:25,as:'♐',an:'sagitário',k:['alquimia','mistura','teste','grande obra'],f:'alquimia: misturar opostos até virar algo novo. o grande trabalho.',nt:'no baralho thoth, "arte" é o nome da temperança.'},
+ {r:'XV',pt:'o diabo',en:'the devil',he:'ע',hn:'ayin',p:26,as:'♑',an:'capricórnio',k:['desejo','corpo','ambição','sombra'],f:'o desejo e o corpo sem máscara. a sombra que também é liberdade.'},
+ {r:'XVI',pt:'a torre',en:'the tower',he:'פ',hn:'peh',p:27,as:'♂',an:'marte',k:['ruptura','revelação','queda','libertação'],f:'ruptura súbita. cai a estrutura falsa e entra a luz, mesmo que doa.'},
+ {r:'XVII',pt:'a estrela',en:'the star',he:'ה',hn:'heh',p:15,as:'♒',an:'aquário',k:['esperança','inspiração','cura','visão'],f:'esperança nua, inspiração e cura. a visão do que ainda vai ser.',nt:'na thelema a estrela fica com heh e o imperador com tzaddi, ao contrário da golden dawn.'},
+ {r:'XVIII',pt:'a lua',en:'the moon',he:'ק',hn:'qoph',p:29,as:'♓',an:'peixes',k:['ilusão','sonho','medo','intuição'],f:'o crepúsculo: ilusão, sonho e medo, mas também intuição profunda.'},
+ {r:'XIX',pt:'o sol',en:'the sun',he:'ר',hn:'resh',p:30,as:'☉',an:'sol',k:['clareza','alegria','vitalidade','sucesso'],f:'clareza, alegria e vitalidade. o dia pleno depois da noite.'},
+ {r:'XX',pt:'o aeon',en:'the aeon',he:'ש',hn:'shin',p:31,as:'fogo',an:'fogo e espírito',k:['despertar','nova era','chamado','hórus'],f:'o despertar de uma nova era. na thelema, o éon de hórus, aberto em 1904.',nt:'no baralho thoth, "o aeon" é o nome do julgamento.'},
+ {r:'XXI',pt:'o universo',en:'the universe',he:'ת',hn:'tav',p:32,as:'♄',an:'saturno e terra',k:['conclusão','integração','mundo','limite'],f:'conclusão e integração. o mundo completo, e o limite que vem com ele.'}
+];
+var PC={};CARDS.forEach(function(c,i){PC[c.p]=i;});
+var LORE=[
+ {t:'lam',s:'o desenho de crowley',x:'em 1919, depois do que chamou de trabalho de amalantrah, em nova york, aleister crowley desenhou o retrato de uma entidade que chamou de lam. segundo ele, "lam" quer dizer "caminho" em tibetano. muita gente vê no rosto alongado e de olhos grandes um precursor da imagem do alienígena "cinza".'},
+ {t:'aiwass',s:'a voz do livro da lei',x:'em abril de 1904, no cairo, crowley disse ter ouvido uma voz, que chamou de aiwass, ditar o livro da lei. o texto é a base da thelema e traz nuit, hadit e ra-hoor-khuit. para alguns thelemitas aiwass é o santo anjo guardião de crowley, para outros um mensageiro de fora.'},
+ {t:'sírius',s:'a estrela de prata',x:'na tradição thelêmica, a ordem a∴a∴ é chamada de a estrela de prata e é ligada a sírius. no folclore ufológico, sírius também aparece nas histórias sobre os dogon e seres anfíbios, mas essas alegações são muito contestadas por pesquisadores.'},
+ {t:'comando ashtar',s:'os irmãos cósmicos',x:'ashtar é um ser "canalizado" popularizado nos anos 1950, a partir das mensagens recebidas por george van tassel. no imaginário dessas comunidades, ele comanda uma frota de seres de luz que ajudam a humanidade. é crença e folclore, não um fato comprovado.'},
+ {t:'plêiades',s:'os plêiadianos',x:'conjunto de crenças e relatos em que seres das plêiades vêm orientar a humanidade, quase sempre descritos como altos, loiros e amorosos. os relatos mais famosos, como os de billy meier, são contestados.'},
+ {t:'starseeds',s:'sementes estelares',x:'pessoas que sentem ter uma alma vinda de outro mundo ou estrela. os sinais mais citados são não se sentir de lugar nenhum, sensibilidade alta, sonhos recorrentes de naves ou cidades de luz e fascínio por símbolos antigos. é uma identidade espiritual, não um diagnóstico.'},
+ {t:'anunnaki',s:'os deuses da suméria',x:'divindades da mitologia suméria que a teoria de zecharia sitchin, rejeitada por historiadores e arqueólogos, reinterpretou como visitantes de outro planeta. vale como mito e como história da ideia dos "astronautas antigos".'}
+];
+
+/* ajustes de cor das esferas para a paleta nova */
+var NEWC={1:['#FFF7E6'],2:['#C9CFD8'],3:['#2D3A47','#FFF7E6'],4:['#8FAAD0'],5:['#B46A72','#FFF7E6'],6:['#F0D98A'],7:['#A8B58A'],8:['#E6AE7C'],9:['#B8A7D9'],10:['#C2A488']};
+SEPH.forEach(function(s){var n=NEWC[s.id];s.c=n[0];s.tc=n[1]||'#2D3A47';});
+var MOTHER=[0,12,20],DOUBLE=[1,2,3,10,16,19,21],GN={m:'elemento',d:'planeta',s:'zodíaco'};
+CARDS.forEach(function(c,i){c.g=MOTHER.indexOf(i)>=0?'m':DOUBLE.indexOf(i)>=0?'d':'s';});
+var DS={'sol':6,'lua':9,'marte':5,'mercúrio':8,'júpiter':4,'vênus':7,'saturno':3};
+var TYPES=['sonho','ritual','tiragem','contato','outro'];
+var TN={arv:'árvore da vida',tar:'tarô',dia:'diário',rit:'rituais',con:'contato'};
+var TS={arv:'árvore',tar:'tarô',dia:'diário',rit:'rituais',con:'contato'};
+var SUB={arv:'toque nas esferas e nos caminhos',tar:'puxe, pergunte e guarde',dia:'sonhos, rituais e sinais',rit:'as práticas de hoje',con:'céu, thelema e folclore'};
+var KAO={arv:'₊˚⊹ ♡ ⋆｡˚',tar:'✧ ˖° ✧',dia:'໒꒰ྀིᵔ ³ ᵔ ꒱ྀིა',rit:'☾ ✦ ☀',con:'₍₍⚞(˶˃ ꒳ ˂˶)⚟⁾⁾'};
+var ORDER=['eu','arv','tar','est','dia','rit','con'];
+var P={arv:'<circle cx="12" cy="4" r="2"/><circle cx="6" cy="10" r="2"/><circle cx="18" cy="10" r="2"/><circle cx="12" cy="14" r="2"/><circle cx="12" cy="21" r="1.6"/><path d="M12 6l-4.5 2.5M12 6l4.5 2.5M8 10h8M7.5 11.5l3 1.5M16.5 11.5l-3 1.5M12 16v3.4"/>',tar:'<rect x="5" y="3" width="14" height="18" rx="3"/><path d="M12 7l1.4 3.1 3.1.4-2.3 2.1.6 3.2-2.8-1.6-2.8 1.6.6-3.2L7.5 10.5l3.1-.4z"/>',dia:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>',rit:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',con:'<ellipse cx="12" cy="14" rx="9" ry="3.5"/><path d="M7.5 12.5C8 8 10 6 12 6s4 2 4.5 6.5M8 19l-1.5 2M16 19l1.5 2M12 17.5V21"/>',x:'<path d="M5 5l14 14M19 5L5 19"/>'};
+function ic(n,s){s=s||18;return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+P[n]+'</svg>';}
+var MSGS=['você não está atrasada, o seu céu tem outro relógio.','o que você chama de sinal talvez seja só a lua puxando a maré do seu dia.','hoje pergunte menos "por quê" e mais "para onde".','uma estrela morta ainda manda luz. nem tudo que acabou parou de iluminar.','o caminho entre duas esferas também é lugar. dá para morar nele.','respire como quem recebe uma transmissão de longe.','a vontade verdadeira costuma aparecer quando você para de pedir licença.','o silêncio dessa noite tem endereço, e é o seu.','alguém lá fora olha o mesmo céu e pensa em você.','a carta de hoje já está esperando, só precisa ser puxada.'];
+var WORDS=['faze o que tu queres há de ser tudo da lei','amor é a lei, amor sob vontade','todo homem e toda mulher é uma estrela'];
+var RESH=[['amanhecer','ra'],['meio-dia','ahathoor'],['pôr do sol','tum'],['meia-noite','khephra']];
+var SPREADS={3:['passado','presente','futuro'],5:['o tema','o obstáculo','a raiz','o conselho','o caminho']};
+
+/* ===== arcanos menores, estudo e tema ===== */
+var SUITS=[
+{n:'bastões',el:'fogo',d:'vontade e ação',m:[
+'ás||faísca,vontade,início,energia|a raiz do fogo: impulso criador, vontade nua, a faísca que inicia tudo.',
+'2 · domínio|marte em áries|domínio,comando,coragem,ímpeto|poder e comando. vontade firme que toma a iniciativa.',
+'3 · virtude|sol em áries|virtude,liderança,êxito,propósito|vontade a serviço da obra. liderança calorosa e força já estabelecida.',
+'4 · completude|vênus em áries|conclusão,ordem,celebração,base|a obra concluída. trégua depois do esforço, base firme conquistada.',
+'5 · conflito|saturno em leão|conflito,disputa,atrito,teste|luta e atrito. a competição que quebra a rigidez e testa a vontade.',
+'6 · vitória|júpiter em leão|vitória,confiança,reconhecimento,expansão|triunfo depois da luta. reconhecimento e confiança em alta.',
+'7 · valor|marte em leão|coragem,defesa,persistência,posição|coragem de quem defende sua posição mesmo em desvantagem.',
+'8 · rapidez|mercúrio em sagitário|velocidade,mensagem,impulso,ação|movimento veloz. notícias, ideias e ações que chegam de repente.',
+'9 · força|lua em sagitário|resistência,prontidão,disciplina,reserva|resistência e vigilância. cansada, mas ainda de pé e com reserva de força.',
+'10 · opressão|saturno em sagitário|peso,sobrecarga,rigidez,esgotamento|o fogo sufocado por excesso de carga e responsabilidade.',
+'cavaleiro|fogo do fogo|ímpeto,aventura,impulso,ousadia|ímpeto puro: aventura, pressa, age antes de pensar.',
+'rainha|água do fogo|carisma,confiança,calor,lealdade|magnetismo e confiança calorosa. paixão que sabe se conter.',
+'príncipe|ar do fogo|visão,ambição,criatividade,orgulho|a ideia que vira ação. visão, ambição e liderança criativa.',
+'princesa|terra do fogo|entusiasmo,curiosidade,coragem,brilho|o fogo que se acende: entusiasmo jovem e coragem de começar.']},
+{n:'copas',el:'água',d:'emoção e intuição',m:[
+'ás||amor,fonte,emoção,abertura|a raiz da água: amor, receptividade, a fonte de onde o sentir nasce.',
+'2 · amor|vênus em câncer|amor,união,harmonia,afeto|união harmoniosa e afeto mútuo.',
+'3 · abundância|mercúrio em câncer|abundância,festa,amizade,partilha|celebração e alegria compartilhada, a mesa cheia.',
+'4 · luxo|lua em câncer|conforto,fartura,pausa,acomodação|conforto e fartura que podem virar acomodação. hora de pausar e olhar.',
+'5 · decepção|marte em escorpião|decepção,luto,frustração,desilusão|expectativa que não se cumpriu. desgosto que pede para ser sentido.',
+'6 · prazer|sol em escorpião|prazer,harmonia,reconciliação,nostalgia|graça e prazer sereno. reconciliação, memória boa.',
+'7 · deboche|vênus em escorpião|excesso,ilusão,tentação,vício|desejo que engana. excessos e ilusões que envenenam o sentir.',
+'8 · indolência|saturno em peixes|apatia,cansaço,desapego,estagnação|cansaço emocional. largar o que já não nutre.',
+'9 · felicidade|júpiter em peixes|felicidade,desejo realizado,contentamento,gratidão|o desejo realizado. contentamento pleno.',
+'10 · saciedade|marte em peixes|saciedade,excesso,saturação,fim de ciclo|a fartura que enjoa. emoção levada ao limite, fim de um ciclo.',
+'cavaleiro|fogo da água|romance,convite,encanto,idealismo|o sedutor romântico: emoção em movimento, oferece e persegue.',
+'rainha|água da água|empatia,intuição,sonho,sensibilidade|sensibilidade profunda. mundo interior rico e intuição psíquica.',
+'príncipe|ar da água|intensidade,profundidade,magnetismo,reserva|emoção pensada. intensidade, mistério e segredos guardados.',
+'princesa|terra da água|ternura,imaginação,mensagem,abertura|doçura e imaginação. uma mensagem afetuosa chegando.']},
+{n:'espadas',el:'ar',d:'mente e verdade',m:[
+'ás||clareza,verdade,lógica,corte|a raiz do ar: pensamento claro, verdade que corta, força da mente.',
+'2 · paz|lua em libra|equilíbrio,trégua,indecisão,calma|equilíbrio tenso. trégua e decisão em suspenso.',
+'3 · tristeza|saturno em libra|tristeza,dor,separação,luto|a dor que aparece. coração partido e verdade que machuca.',
+'4 · trégua|júpiter em libra|descanso,pausa,retiro,recuperação|descanso e retiro. recolher-se para recuperar a mente.',
+'5 · derrota|vênus em aquário|derrota,perda,vergonha,aprendizado|perda e humilhação, ou vitória vazia. deixar o ego perder.',
+'6 · ciência|mercúrio em aquário|razão,método,solução,entendimento|a mente que resolve. razão, método e entendimento.',
+'7 · futilidade|lua em aquário|dispersão,estratégia falha,esforço vão,dúvida|esforço disperso e plano frágil. dúvida sobre insistir.',
+'8 · interferência|júpiter em gêmeos|bloqueio,excesso mental,ruído,confusão|pensar demais. bloqueios mentais e ideias em excesso.',
+'9 · crueldade|marte em gêmeos|angústia,culpa,insônia,medo|pesadelo e preocupação noturna. culpa e angústia que crescem no escuro.',
+'10 · ruína|sol em gêmeos|colapso,fim,exaustão,recomeço|colapso total do mental. fim doloroso que limpa o terreno.',
+'cavaleiro|fogo do ar|velocidade,argumento,audácia,impaciência|ímpeto mental: debate veloz e ataque, que pode ferir.',
+'rainha|água do ar|percepção,discernimento,independência,firmeza|clareza sensível. percepção aguda e experiência.',
+'príncipe|ar do ar|intelecto,análise,inquietação,crítica|intelecto puro. análise, crítica e inquietude.',
+'princesa|terra do ar|curiosidade,vigilância,aprendizado,ousadia|mente jovem, curiosa, vigilante e afiada.']},
+{n:'discos',el:'terra',d:'corpo e matéria',m:[
+'ás||semente,prosperidade,corpo,concreto|a raiz da terra: semente material, prosperidade e corpo.',
+'2 · mudança|júpiter em capricórnio|alternância,flexibilidade,ritmo,equilíbrio|equilíbrio dinâmico. malabarismo entre duas coisas.',
+'3 · obras|marte em capricórnio|trabalho,ofício,construção,parceria|trabalho qualificado. planejar e construir em equipe.',
+'4 · poder|sol em capricórnio|estabilidade,controle,posse,segurança|estabilidade e defesa do que se tem. cuidado com a rigidez.',
+'5 · preocupação|mercúrio em touro|preocupação,escassez,insegurança,ansiedade|inquietação com recursos. insegurança material.',
+'6 · sucesso|lua em touro|sucesso,ganho,partilha,estabilidade|ganho merecido e prosperidade estável, com generosidade.',
+'7 · fracasso|saturno em touro|fracasso,lentidão,reavaliação,paciência|resultado lento e frustrante. hora de avaliar e replantar.',
+'8 · prudência|sol em virgem|prudência,ofício,diligência,planejamento|cuidado com o trabalho. aprender o ofício, economizar.',
+'9 · ganho|vênus em virgem|ganho,autonomia,conforto,beleza|conforto conquistado. autonomia e prazer no que foi construído.',
+'10 · riqueza|mercúrio em virgem|riqueza,legado,família,segurança|riqueza consolidada. família, herança e legado.',
+'cavaleiro|fogo da terra|constância,paciência,trabalho,método|trabalho constante e paciente, sem pressa e sem parar.',
+'rainha|água da terra|cuidado,generosidade,prática,fartura|generosidade e cuidado. abundância prática e fértil.',
+'príncipe|ar da terra|estratégia,planejamento,cálculo,reserva|a mente voltada ao concreto. estratégia e planejamento.',
+'princesa|terra da terra|raiz,natureza,corpo,potencial|raiz, natureza e corpo. potencial material em semente.']}
+];
+function menores(){return '<section class="card"><h2>'+ic('tar')+'os 56 arcanos menores</h2><p class="sub">no baralho thoth, com o astro de cada carta. toque no naipe.</p>'+SUITS.map(function(s){return '<details class="lore"><summary>'+s.n+' <span class="tag g">'+s.el+'</span><span class="tag">'+s.d+'</span></summary>'+s.m.map(function(r){var a=r.split('|');return '<div class="item"><div class="top2"><b class="big">'+a[0]+'</b>'+(a[1]?'<span class="tag s">'+a[1]+'</span>':'')+'</div><p style="margin-top:4px">'+a[3]+'</p><div style="margin-top:6px">'+a[2].split(',').map(function(k){return '<span class="tag">'+k+'</span>';}).join('')+'</div></div>';}).join('')+'</details>';}).join('')+'</section>';}
+var ESTUDO=[
+{h:'tarô',i:[
+['o que é o tarô','base','baralho de 78 cartas: 22 arcanos maiores e 56 menores. nasceu como jogo de cartas na itália do século xv (os tarocchi) e só no século xviii passou a ser lido como sistema simbólico. depois a golden dawn ligou as cartas à árvore da vida, às letras hebraicas e à astrologia, e é essa base que a thelema herdou.'],
+['arcanos maiores','22 cartas','de o louco (0) a o universo (xxi). são lidos como uma jornada: o louco parte sem saber nada, atravessa mago, sacerdotisa, morte e torre, e chega à integração. cada carta tem uma letra hebraica e um caminho na árvore da vida (aba árvore).'],
+['arcanos menores','56 cartas','quatro naipes, cada um com ás, de 2 a 10 e quatro figuras. mostram o cotidiano: emoções, ideias, trabalho e ação. no thoth: bastões (fogo), copas (água), espadas (ar) e discos (terra).'],
+['números','2 a 10','o ás é a semente do elemento. 2 é polaridade e encontro, 3 a primeira expressão, 4 a estrutura, 5 o atrito que quebra a estrutura, 6 a harmonia, 7 o teste, 8 o movimento, 9 a quase conclusão e 10 o ciclo completo, que já pede um novo começo.'],
+['figuras da corte','16 cartas','no thoth são cavaleiro, rainha, príncipe e princesa. cada uma é um elemento dentro do naipe: cavaleiro é fogo, rainha é água, príncipe é ar e princesa é terra. podem ser pessoas, fases suas ou jeitos de agir.'],
+['o baralho thoth','crowley e harris','desenhado por aleister crowley e pintado por lady frieda harris entre 1938 e 1943, só foi publicado em 1969. renomeia algumas cartas: ajuste, luxúria, arte e o aeon. o livro de thoth, de crowley, é o comentário dele sobre o baralho.'],
+['como ler','prática','comece pela pergunta e prefira perguntas abertas, como "o que preciso enxergar sobre isso?", em vez de sim ou não. leia cada posição e depois a tiragem como uma história só, reparando em repetições e em arcanos maiores. o tarô é um espelho para refletir, não uma garantia de futuro, e não substitui ajuda médica, jurídica ou financeira.'],
+['rotina de estudo','dica','puxe uma carta por dia na aba tarô, escreva o que sentiu antes de ler o significado e depois compare. guarde no diário. em um mês você terá o seu vocabulário de cada carta, que vale mais que qualquer lista de palavras-chave.']]},
+{h:'thelema',i:[
+['o que é a thelema','base','religião e filosofia fundada por aleister crowley depois de 1904, quando ele disse ter recebido o livro da lei no cairo. thelema vem do grego e quer dizer vontade. os lemas: "faze o que tu queres há de ser tudo da lei" e "amor é a lei, amor sob vontade".'],
+['verdadeira vontade','conceito central','não é fazer o que dá vontade na hora. é o propósito profundo e próprio de cada pessoa, a órbita da sua estrela. o trabalho é descobrir essa vontade e ir ao encontro dela sem atrapalhar a dos outros.'],
+['nuit, hadit e ra-hoor-khuit','os três do livro da lei','nuit é o espaço infinito e a noite estrelada, hadit é o ponto, a chama de cada indivíduo, e ra-hoor-khuit é hórus em forma ativa e guerreira. o livro da lei tem três capítulos, um para cada figura.'],
+['os aeons','eras','crowley descreve a história em eras: ísis (matriarcal), osíris (patriarcal, do deus que morre e renasce) e hórus, o aeon da criança, aberto em 1904. é a carta o aeon do tarô thoth, ligada à letra shin e ao fogo.'],
+['liber resh','prática diária','quatro saudações ao sol por dia: amanhecer (ra), meio-dia (ahathoor), pôr do sol (tum) e meia-noite (khephra). é a prática mais simples da thelema e está na aba rituais, com contador de dias seguidos.'],
+['santo anjo guardião','a grande obra','na leitura thelêmica, um objetivo central do trabalho espiritual é o conhecimento e a conversação com o santo anjo guardião, ligado a tiphareth. o tarô e a árvore da vida funcionam como mapas desse caminho.'],
+['a∴a∴ e o.t.o.','ordens','a∴a∴ (a estrela de prata) é a ordem iniciática fundada por crowley em 1907. a o.t.o. (ordem templária do oriente) é outra ordem ligada à thelema, que ele liderou e que tem a missa gnóstica. ambas continuam existindo em diferentes ramos.'],
+['qabalah e árvore da vida','mapa','as dez esferas e os 22 caminhos organizam planetas, elementos, signos, letras e cartas. a thelema usa as atribuições da golden dawn com uma troca: a estrela fica com heh e o imperador com tzaddi, como na aba árvore.'],
+['por onde ler','leituras','comece pelo livro da lei (liber al vel legis), que é curto, e pelo livro de thoth. depois 777, para as correspondências, e magick, de crowley. leia com senso crítico: crowley foi uma figura polêmica, e comparar a fonte original com comentadores ajuda a separar tradição de interpretação.']]}
+];
+function est(){var h='<p class="sub">tarô e thelema em tópicos curtos. toque para abrir.</p>';ESTUDO.forEach(function(g){h+='<section class="card"><h2>'+ic('est')+g.h+'</h2>'+g.i.map(function(it){return '<details class="lore"><summary>'+it[0]+' <span class="tag s">'+it[1]+'</span></summary><p>'+it[2]+'</p></details>';}).join('')+'</section>';});return h+trainSection();}
+TN.est='estudo';TS.est='estudo';SUB.est='tarô e thelema, passo a passo';KAO.est='˚₊‧ ✧ ‧₊˚';
+P.est='<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M8 7h8M8 11h6"/>';
+function effTheme(){return S.theme==='auto'?(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):S.theme;}
+function syncMeta(){var m=document.querySelectorAll('meta[name="theme-color"]'),c=effTheme()==='dark'?'#222C37':'#FFFFFF',i;if(S.theme==='auto'){if(m[0])m[0].content='#FFFFFF';if(m[1])m[1].content='#222C37';}else for(i=0;i<m.length;i++)m[i].content=c;}
+function toggleTheme(){setTheme(effTheme()==='dark'?'light':'dark');}
+
+/* ===== cartas com imagem, tiragem 78, treino e rituais ===== */
+function cimg(i){return S.cardimg[i]||(window.DECK&&DECK['m'+i])||'';}
+function gimg(id){return id<22?cimg(id):((window.DECK&&DECK['s'+Math.floor((id-22)/14)+'_'+((id-22)%14)])||'');}
+function ginfo(id){if(id<22){var c=CARDS[id];return {nm:c.pt,f:c.f,k:c.k,ast:c.an};}var s=Math.floor((id-22)/14),a=SUITS[s].m[(id-22)%14].split('|');return {nm:a[0]+' de '+SUITS[s].n,f:a[3],k:a[2].split(','),ast:a[1],s:s};}
+function gface(id,cls){var im=gimg(id);return '<div class="cf d '+(cls||'')+'" '+(im?'style="background-image:url(\''+im+'\')"':'')+' onclick="openAny('+id+')">'+(im?'':'<span class="cn">'+esc(ginfo(id).nm)+'</span>')+'</div>';}
+function openAny(id){if(id<22)openCard(id);else openMinor(id);}
+function openMinor(id){var g=ginfo(id),im=gimg(id);
+ var h='<div style="display:flex;justify-content:flex-end"><button class="x" onclick="closeModal()" aria-label="Fechar">'+ic('x',20)+'</button></div><div class="cf d big" style="background-image:url(\''+im+'\')"></div>';
+ h+='<h2 style="justify-content:center;margin-top:12px">'+esc(g.nm)+'</h2><div style="text-align:center"><span class="tag g">'+SUITS[g.s].el+'</span>'+(g.ast?'<span class="tag s">'+g.ast+'</span>':'')+'</div><p style="line-height:1.5;margin:12px 0 6px">'+g.f+'</p><div>'+g.k.map(function(k){return '<span class="tag">'+k+'</span>';}).join('')+'</div>';
+ document.getElementById('sh').innerHTML=h;document.getElementById('md').style.display='flex';}
+function menores(){return '<section class="card"><h2>'+ic('tar')+'os 56 arcanos menores</h2><p class="sub">toque no naipe e depois na carta. as imagens são do baralho rider-waite e os significados e astros seguem o thoth.</p>'+SUITS.map(function(s,si){return '<details class="lore"><summary>'+s.n+' <span class="tag g">'+s.el+'</span><span class="tag">'+s.d+'</span></summary>'+s.m.map(function(r,ri){var a=r.split('|');return '<div class="item" style="display:flex;gap:12px;align-items:flex-start"><div style="width:78px;flex:none">'+gface(22+si*14+ri,'sm')+'</div><div style="min-width:0"><b class="big">'+a[0]+'</b>'+(a[1]?' <span class="tag s">'+a[1]+'</span>':'')+'<p style="margin:4px 0 0;line-height:1.4">'+a[3]+'</p><div style="margin-top:6px">'+a[2].split(',').map(function(k){return '<span class="tag">'+k+'</span>';}).join('')+'</div></div></div>';}).join('')+'</details>';}).join('')+'</section>';}
+var F={n:3,ids:[]},TR={id:null,show:false,ok:0,n:0};
+function pickAll(n){var a=[],r=[],i;for(i=0;i<78;i++)a.push(i);while(r.length<n)r.push(a.splice(rnd(a.length),1)[0]);return r;}
+function drawFull(){var e=document.getElementById('fq');F.q=e?e.value.trim():'';F.ids=pickAll(F.n);render();}
+function saveFull(){addEntry('tiragem',F.ids.map(function(i,j){return (SPREADS[F.n]?SPREADS[F.n][j]+': ':'')+ginfo(i).nm;}).join('\n'),F.ids.filter(function(i){return i<22;}));toast('guardado no diário ♡');}
+function fullSection(){var h='<section class="card"><h2>'+ic('tar')+'tiragem com as 78 cartas</h2><p class="sub">sorteia entre arcanos maiores e menores, já com a imagem.</p><div class="chips">'+[1,3,5].map(function(n){return '<button class="chip'+(F.n===n?' on':'')+'" onclick="F.n='+n+';F.ids=[];render()">'+n+(n===1?' carta':' cartas')+'</button>';}).join('')+'</div><input type="text" id="fq" maxlength="120" placeholder="sua pergunta (opcional)" value="'+esc(F.q||'')+'"><div class="addrow"><button class="add" onclick="drawFull()">sortear</button></div>';
+ if(F.ids.length){h+='<div class="three">'+F.ids.map(function(id,j){return '<div><div class="lab">'+(SPREADS[F.n]?SPREADS[F.n][j]:'sua carta')+'</div>'+gface(id,'sm')+'<div class="nm">'+esc(ginfo(id).nm)+'</div></div>';}).join('')+'</div>'+readSpread(F.ids,F.n,F.q||'')+'<div class="addrow"><button class="chip" onclick="saveFull()">guardar no diário</button></div>';}
+ return h+'</section>';}
+function trNew(){TR.id=rnd(78);TR.show=false;render();}
+function trAns(ok){TR.n++;if(ok)TR.ok++;trNew();}
+function trainSection(){var h='<section class="card tint"><h2>'+ic('tar')+'treino de cartas</h2><p class="sub">veja a carta e tente lembrar o significado antes de revelar.</p>';
+ if(TR.id===null)h+='<button class="add" onclick="trNew()">começar</button>';
+ else{var g=ginfo(TR.id);h+='<div class="cf d" style="width:140px;margin:0 auto;background-image:url(\''+gimg(TR.id)+'\')"></div>';
+  if(!TR.show)h+='<div class="addrow" style="justify-content:center"><button class="add" onclick="TR.show=true;render()">revelar</button></div>';
+  else h+='<p class="big" style="text-align:center;margin:10px 0 2px">'+esc(g.nm)+'</p><p class="note" style="text-align:center">'+g.f+'</p><div style="text-align:center">'+g.k.map(function(k){return '<span class="tag">'+k+'</span>';}).join('')+'</div><div class="addrow" style="justify-content:center"><button class="chip" onclick="trAns(1)">acertei</button><button class="chip" onclick="trAns(0)">errei</button></div>';
+  h+='<p class="note" style="text-align:center">'+TR.ok+' de '+TR.n+' certas nesta sessão</p>';}
+ return h+'</section>';}
+var PDAY={'sol':'vitalidade, sucesso e clareza. bom para começar projetos e agradecer.','lua':'intuição, sonhos e emoções. bom para meditar e anotar sonhos.','marte':'coragem e corte. bom para exercício, decisões firmes e encerrar o que pesa.','mercúrio':'comunicação e estudo. bom para estudar tarô, ler e escrever.','júpiter':'expansão e generosidade. bom para planejar e pedir abundância.','vênus':'amor, beleza e prazer. bom para arte, autocuidado e reconciliação.','saturno':'disciplina e limite. bom para rotinas, compromissos e fechar ciclos.'};
+var PMOON={'lua nova':'plante intenções. escreva o que quer começar e faça um sigilo.','lua crescente':'dê os primeiros passos e mantenha a intenção viva, um pouco por dia.','quarto crescente':'hora de superar obstáculos e decidir. veja o que está travando.','gibosa crescente':'refine e ajuste o plano. falta pouco.','lua cheia':'culminância e gratidão. celebre e faça uma tiragem de 3 cartas.','gibosa minguante':'compartilhe o que aprendeu e anote no diário.','quarto minguante':'solte e corte o que não serve mais.','lua minguante':'descanse, encerre e libere.'};
+var RITOS=[
+['pentagrama menor de banimento','golden dawn','limpeza e proteção do espaço, feita de pé e virada para o leste.<br>1. cruz cabalística: toque a testa (ateh), o peito (malkuth), o ombro direito (ve-geburah), o esquerdo (ve-gedulah) e junte as mãos (le-olahm, amen).<br>2. no leste, desenhe um pentagrama e vibre yod-heh-vav-heh. gire para o sul e vibre adonai, para o oeste eheieh e para o norte agla, sempre ligando os pentagramas com o braço.<br>3. de braços abertos: à frente raphael, atrás gabriel, à direita michael, à esquerda uriel.<br>4. repita a cruz cabalística.'],
+['meditação da carta','10 min','escolha uma carta e olhe para ela por 2 minutos. feche os olhos, visualize entrando na imagem e observe quem aparece e o que diz. ao sair, anote tudo no diário, com a data e a lua.'],
+['revisão da noite','5 min','antes de dormir, percorra o dia de trás para a frente: o que fiz, o que senti, o que repetiria e o que mudaria. termine agradecendo uma coisa e anote um sonho ao acordar.'],
+['altar simples','prática','um pano, uma vela, a carta do dia e um objeto que represente o elemento do dia. acenda a vela, respire três vezes e diga a intenção em voz alta. apague no fim.']];
+function ritosExtra(){var now=new Date(),p=planet(now),mn=moonName(moonF(now));
+ var h='<section class="card tint"><h2>'+ic('rit')+'prática de hoje</h2><p class="note" style="margin:0 0 6px"><b>dia de '+p.day+':</b> '+PDAY[p.day]+'</p><p class="note" style="margin:0"><b>'+mn+':</b> '+PMOON[mn]+'</p></section>';
+ return h+'<section class="card"><h2>'+ic('rit')+'rituais guiados</h2>'+RITOS.map(function(r){return '<details class="lore"><summary>'+r[0]+' <span class="tag s">'+r[1]+'</span></summary><p>'+r[2]+'</p></details>';}).join('')+'</section>';}
+
+/* ===== interpretação das tiragens ===== */
+var POSL={'passado':'o que vem de trás','presente':'o momento agora','futuro':'a tendência','o tema':'o centro da questão','o obstáculo':'o que desafia','a raiz':'a base escondida','o conselho':'o conselho da carta','o caminho':'para onde leva','sua carta':'a mensagem'};
+var SUITM=['bastões: muita energia de ação e vontade pedindo direção.','copas: emoções e relações no centro da história.','espadas: a mente e a verdade em jogo, com risco de pensar demais ou de conflito.','discos: trabalho, corpo e dinheiro pedem atenção prática.'];
+function readSpread(ids,n,q){
+ var P=SPREADS[n]||['sua carta'],mj=0,suits=[0,0,0,0],court=0,aces=0,tens=0,gen=[];
+ ids.forEach(function(id){if(id<22)mj++;else{var s=Math.floor((id-22)/14),r=(id-22)%14;suits[s]++;if(r>=10)court++;if(r===0)aces++;if(r===9)tens++;}});
+ var h='<div class="info" style="margin-top:12px"><div class="tt">interpretação</div>'+(q?'<p class="note" style="margin:4px 0 8px">pergunta: “'+esc(q)+'”</p>':'');
+ h+=ids.map(function(id,j){var g=ginfo(id),pl=P[j]||'sua carta';return '<p style="line-height:1.45;margin:8px 0"><b>'+esc(pl)+' · '+esc(g.nm)+'</b><br><span class="note" style="margin:0">'+(POSL[pl]||'a mensagem')+':</span> '+g.f+'</p>';}).join('');
+ if(ids.length>1){
+  if(mj===0)gen.push('só arcanos menores: o assunto está no dia a dia e dentro do seu alcance de ação.');
+  else if(mj*2>=ids.length)gen.push('muitos arcanos maiores: é algo maior que a rotina, uma lição ou virada importante.');
+  else gen.push('mistura de maiores e menores: um tema de fundo (maiores) que aparece em situações concretas (menores).');
+  suits.forEach(function(c,s){if(c>=2)gen.push('predominam '+SUITM[s]);});
+ }
+ if(court)gen.push('figuras da corte: podem ser pessoas envolvidas ou jeitos seus de agir.');
+ if(aces)gen.push('ás na tiragem: uma semente, um começo disponível.');
+ if(tens)gen.push('um dez: um ciclo chegando ao fim e abrindo espaço para outro.');
+ if(gen.length)h+='<h3>leitura geral</h3><p style="line-height:1.45;margin:0">'+gen.join(' ')+'</p>';
+ h+='<h3>para refletir</h3><p style="line-height:1.45;margin:0">'+(ids.length===1?'onde essa carta aparece no seu dia hoje?':n===3?'o que do passado você ainda carrega, e o que escolhe fazer diferente agora?':'qual pequeno passo prático o conselho sugere para esta semana?')+'</p><p class="note">leitura automática a partir das palavras-chave das cartas. use como ponto de partida e confie na sua intuição.</p></div>';
+ return h;}
+
+/* ===== aba eu: arcano pessoal, anual, signo ===== */
+var ZS=[['áries',321,4,0,2,'marte','fogo'],['touro',420,5,3,5,'vênus','terra'],['gêmeos',521,6,2,8,'mercúrio','ar'],['câncer',621,7,1,2,'lua','água'],['leão',723,11,0,5,'sol','fogo'],['virgem',823,9,3,8,'mercúrio','terra'],['libra',923,8,2,2,'vênus','ar'],['escorpião',1023,13,1,5,'marte','água'],['sagitário',1122,14,0,8,'júpiter','fogo'],['capricórnio',1222,15,3,2,'saturno','terra'],['aquário',120,17,2,5,'saturno','ar'],['peixes',219,18,1,8,'júpiter','água']];
+var WK=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+function ds(n){return String(n).split('').reduce(function(a,b){return a+Number(b);},0);}
+function red(n){while(n>22)n=ds(n);return n;}
+function cidx(n){return n===22?0:n;}
+function pad2(n){return ('0'+n).slice(-2);}
+function fmt(d){return pad2(d.getDate())+'/'+pad2(d.getMonth()+1)+'/'+d.getFullYear();}
+function fml(d,m,y){var dg=(pad2(d)+pad2(m)+y).split(''),sm=dg.reduce(function(a,b){return a+Number(b);},0);return dg.join('+')+' = '+sm+(sm>22?' → '+red(sm):'');}
+function signInfo(y,m,d){var md=m*100+d,best=null;ZS.forEach(function(z){if(z[1]<=md&&(!best||z[1]>best[1]))best=z;});if(!best)best=ZS[9];
+ var sm=Math.floor(best[1]/100),sd=best[1]%100,sy=(best===ZS[9]&&m<12)?y-1:y,off=Math.round((Date.UTC(y,m-1,d)-Date.UTC(sy,sm-1,sd))/864e5),dec=Math.min(2,Math.floor(off/10));
+ return {z:best,card:best[2],minor:22+best[3]*14+(best[4]+dec-1)};}
+function meData(){var p=((S.me&&S.me.d)||'2008-04-29').split('-').map(Number),y=p[0],m=p[1],d=p[2],now=new Date(),ty=now.getFullYear(),t0=new Date(ty,now.getMonth(),now.getDate()),bd=new Date(ty,m-1,d),passed=bd<=t0,cy=passed?ty:ty-1,nb=bd>=t0?bd:new Date(ty+1,m-1,d);
+ return {y:y,m:m,d:d,cy:cy,age:cy-y,days:Math.round((nb-t0)/864e5),pn:red(ds(pad2(d)+pad2(m)+y)),sign:signInfo(y,m,d),wk:new Date(y,m-1,d).getDay(),moon:moonName(moonF(new Date(y,m-1,d,12)))};}
+function setBirth(v){if(!v)return;S.me.d=v;save();render();}
+function setInt(v){S.me.int=S.me.int||{};S.me.int[meData().cy]=v;save();}
+function trio(x){return '<div><div class="lab">'+x[1]+'</div>'+gface(x[0],'sm')+'<div class="nm">'+esc(ginfo(x[0]).nm)+'</div></div>';}
+var LPM={1:['o líder','iniciativa, independência e coragem de abrir o próprio caminho.'],2:['o par','sensibilidade, cooperação e diplomacia. força na parceria e na escuta.'],3:['o criador','expressão, comunicação e criatividade. leveza e talento para a palavra e a arte.'],4:['o construtor','disciplina, estabilidade e trabalho firme. constrói coisas que duram.'],5:['o livre','mudança, liberdade e curiosidade. aprende vivendo e viajando.'],6:['o cuidador','amor, responsabilidade e beleza. foco em família, lar e harmonia.'],7:['o buscador','mente analítica, intuição, estudo e busca de sentido. precisa de silêncio e de tempo sozinho.'],8:['o realizador','ambição, poder pessoal e gestão. aprende a lidar com dinheiro e autoridade.'],9:['o humanitário','compaixão, encerramento de ciclos e visão ampla. serve a algo maior.'],11:['o mensageiro (mestre)','intuição forte, inspiração e sensibilidade espiritual. pede equilíbrio emocional.'],22:['o mestre construtor (mestre)','visão grande com capacidade de realizar. transforma ideias em obras concretas.'],33:['o mestre curador (mestre)','cuidado e ensino com amor. serve e orienta os outros.']};
+function lifePath(D){var n=ds(D.d)+ds(D.m)+ds(D.y);var f=D.d+' '+D.m+' '+D.y;while(n>9&&n!==11&&n!==22&&n!==33)n=ds(n);return n;}
+function eu(){var D=meData(),now=new Date(),z=D.sign.z,pc=cidx(D.pn),yn=red(ds(D.d)+ds(D.m)+ds(D.cy)),yc=cidx(yn),mn=red(yn+now.getMonth()+1),dn=red(mn+now.getDate()),c=CARDS[yc],mi=D.sign.minor;
+ var h='';
+ h+='<section class="card tint"><h2>'+ic('eu')+'meus dados</h2><p class="note" style="margin:0">'+D.age+' anos · faltam '+D.days+' dias para os '+(D.age+1)+' · signo de '+z[0]+' ('+z[6]+', regido por '+z[5]+')<br>nasceu numa '+WK[D.wk]+' (dia de '+DR[D.wk]+'), com '+D.moon+'. o seu dia da semana é '+WK[DR.indexOf(z[5])]+'.<br><br><b>caminho da vida:</b> '+(function(){var lp=lifePath(D),x=LPM[lp];return lp+' · '+x[0]+'. '+x[1];})()+'<br>conta: '+pad2(D.d).split('').join('+')+'+'+pad2(D.m).split('').join('+')+'+'+String(D.y).split('').join('+')+' = '+(ds(D.d)+ds(D.m)+ds(D.y))+'<br>para mudar nome, foto ou data, use o perfil acima.</p></section>';
+ h+='<section class="card"><h2>'+ic('tar')+'seus arcanos</h2><div class="three">'+[[pc,'pessoal'],[D.sign.card,'signo'],[mi,'decanato']].map(trio).join('')+'</div>';
+ h+='<p class="note"><b>pessoal:</b> '+fml(D.d,D.m,D.y)+' = '+CARDS[pc].r+'. '+CARDS[pc].f+'</p><p class="note"><b>signo:</b> no thoth, '+z[0]+' é '+CARDS[D.sign.card].pt+'. '+CARDS[D.sign.card].f+'</p><p class="note"><b>decanato:</b> '+ginfo(mi).nm+' ('+ginfo(mi).ast+'). '+ginfo(mi).f+'</p></section>';
+ h+='<section class="card tint"><h2>'+ic('tar')+'arcano do ano</h2><div class="dayc"><div>'+gface(yc,'mid')+'</div><div><div class="big"><span class="rm">'+c.r+'</span> · '+esc(c.pt)+'</div><div class="note" style="margin-top:4px">ciclo de '+fmt(new Date(D.cy,D.m-1,D.d))+' a '+fmt(new Date(D.cy+1,D.m-1,D.d-1))+'<br>conta: '+fml(D.d,D.m,D.cy)+'</div><div style="margin-top:6px">'+kw(c)+'</div></div></div><p style="line-height:1.5;margin:10px 0 0">'+c.f+'</p><h3>perguntas do ano</h3>'+c.k.slice(0,3).map(function(k){return '<p class="note" style="margin:2px 0">• onde aparece '+k+' na minha vida este ano?</p>';}).join('')+'<h3>minha intenção para este ciclo</h3><textarea placeholder="escreva a sua intenção para o ciclo" oninput="setInt(this.value)">'+esc((S.me.int||{})[D.cy]||'')+'</textarea><p class="note">o arcano do ano muda no seu aniversário, dia '+pad2(D.d)+'/'+pad2(D.m)+'.</p></section>';
+ h+='<section class="card"><h2>'+ic('tar')+'mês e dia</h2><div class="three">'+[[cidx(mn),'mês de '+now.toLocaleDateString('pt-BR',{month:'long'})],[cidx(dn),'hoje']].map(trio).join('')+'</div><p class="note">mês = arcano do ano + número do mês. dia = arcano do mês + dia do mês. sempre reduzido até 22.</p></section>';
+ var pp=planet(now),mf=moonF(now),SY=29.530588853,dN=((0-mf+1)%1)*SY,dF=((0.5-mf+1)%1)*SY,dd=function(x){return fmt(new Date(now.getTime()+x*864e5));},cd=CARDS[cidx(dn)];
+ h+='<section class="card"><h2>'+ic('tar')+'céu agora</h2><p class="note" style="margin:0 0 6px"><b>hora planetária:</b> '+pp.hour+' · <b>dia regido por:</b> '+pp.day+'</p><p class="note" style="margin:0 0 6px"><b>próxima lua nova:</b> '+dd(dN)+' (em '+Math.ceil(dN)+' dias)<br><b>próxima lua cheia:</b> '+dd(dF)+' (em '+Math.ceil(dF)+' dias)</p><p class="note" style="margin:0"><b>pergunta de hoje:</b> onde aparece '+cd.k[0]+' na minha vida hoje? (arcano do dia: '+cd.pt+')</p></section>';
+ var dy=S.diary||[],cnt=function(t){return dy.filter(function(e){return e.type===t;}).length;},mo=dy.filter(function(e){var q=new Date(e.t);return q.getMonth()===now.getMonth()&&q.getFullYear()===now.getFullYear();}).length;
+ var ys=[-2,-1,0,1,2,3].map(function(k){var yy=D.cy+k;return [cidx(red(ds(D.d)+ds(D.m)+ds(yy))),(k===0?'agora · ':'')+yy+' · '+(yy-D.y)+' anos'];});
+ h+='<section class="card"><h2>'+ic('tar')+'linha dos seus anos</h2><div class="three">'+ys.map(trio).join('')+'</div><p class="note">cada ciclo vai de aniversário a aniversário. a numeração segue o thoth: ajuste é viii e luxúria é xi.</p></section>';
+ var dy=S.diary||[],cnt=function(t){return dy.filter(function(e){return e.type===t;}).length;},mo=dy.filter(function(e){var q=new Date(e.t);return q.getMonth()===now.getMonth()&&q.getFullYear()===now.getFullYear();}).length;
+ h+='<section class="card"><h2>'+ic('dia')+'meu diário em números</h2>'+(dy.length?'<p class="note" style="margin:0">'+dy.length+' anotações no total · '+mo+' neste mês<br>'+cnt('sonho')+' sonhos · '+cnt('contato')+' contatos<br>última anotação: '+fmt(new Date(dy[0].t))+', com '+esc(dy[0].moon||'')+'</p>':'<p class="note" style="margin:0">ainda sem anotações. quando você escrever no diário, a contagem aparece aqui.</p>')+'</section>';
+ return h;}
+KAO={eu:'⋆',arv:'✦',tar:'☾',est:'☿',dia:'♀',rit:'☉',con:'✧'};
+TN.eu='meus arcanos';TS.eu='eu';SUB.eu='seus arcanos, signo e ciclos';
+P.eu='<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2 8 12.7 4 8.8l5.6-.8z"/>';
+
+/* ===== perfil no topo ===== */
+function profPhoto(inp){var f=inp.files&&inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var W=160,c=document.createElement('canvas');c.width=W;c.height=W;var x=c.getContext('2d'),k=Math.max(W/im.width,W/im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(W-w)/2,(W-h)/2,w,h);S.me.photo=c.toDataURL('image/jpeg',.8);save();updateProf();};im.src=r.result;};r.readAsDataURL(f);inp.value='';}
+var SGN=['áries','touro','gêmeos','câncer','leão','virgem','libra','escorpião','sagitário','capricórnio','aquário','peixes'];
+function nrm(x){x%=360;return x<0?x+360:x;}
+function rad(x){return x*Math.PI/180;}
+function astJD(y,m,d){if(m<=2){y--;m+=12;}var A=Math.floor(y/100),B=2-A+Math.floor(A/4);return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5;}
+function astMoon(jd){var T=(jd-2451545)/36525,q=function(a,b){return Math.sin(rad(a+b*T));};
+ return nrm(218.32+481267.881*T+6.29*q(135.0,477198.87)-1.27*q(259.3,-413335.36)+0.66*q(235.7,890534.22)+0.21*q(269.9,954397.74)-0.19*q(357.5,35999.05)-0.11*q(186.5,966404.03));}
+function astAsc(jd,lat,lon){var T=(jd-2451545)/36525,th=nrm(280.46061837+360.98564736629*(jd-2451545)+0.000387933*T*T+lon),e=rad(23.4392911-0.0130042*T),t=rad(th),f=rad(lat);
+ return nrm(Math.atan2(Math.cos(t),-(Math.sin(t)*Math.cos(e)+Math.tan(f)*Math.sin(e)))*180/Math.PI);}
+function astTxt(l){var i=Math.floor(l/30),d=l-i*30,g=Math.floor(d),mi=Math.floor((d-g)*60);return SGN[i]+' '+g+'°'+(mi<10?'0':'')+mi+'′';}
+var CITIES=[['são paulo',-23.55,-46.63,-3],['rio de janeiro',-22.91,-43.17,-3],['belo horizonte',-19.92,-43.94,-3],['brasília',-15.78,-47.93,-3],['salvador',-12.97,-38.50,-3],['fortaleza',-3.73,-38.53,-3],['recife',-8.05,-34.88,-3],['porto alegre',-30.03,-51.23,-3],['curitiba',-25.43,-49.27,-3],['florianópolis',-27.60,-48.55,-3],['goiânia',-16.68,-49.25,-3],['vitória',-20.32,-40.34,-3],['belém',-1.46,-48.50,-3],['natal',-5.79,-35.21,-3],['joão pessoa',-7.12,-34.86,-3],['maceió',-9.67,-35.74,-3],['aracaju',-10.91,-37.07,-3],['teresina',-5.09,-42.80,-3],['são luís',-2.53,-44.30,-3],['macapá',0.03,-51.07,-3],['palmas',-10.18,-48.33,-3],['manaus',-3.12,-60.02,-4],['cuiabá',-15.60,-56.10,-4],['campo grande',-20.47,-54.62,-4],['porto velho',-8.76,-63.90,-4],['boa vista',2.82,-60.67,-4],['rio branco',-9.97,-67.81,-5]];
+function initProf(){
+ var au=function(l,id,go){return '<div><small class="fl">'+l+'</small><span class="pill" id="'+id+'"'+(go?' onclick="openPerfil()" style="cursor:pointer"':'')+'></span></div>';};
+ document.getElementById('pf').innerHTML=au('signo','pf-sg')+au('pessoal','pf-pe')+au('do ano','pf-an')+au('ascendente','pf-as',1)+au('lua','pf-lu',1)+au('caminho','pf-cv');}
+function openPerfil(){renderPerfil();var p=document.getElementById('pp');p.style.display='block';p.scrollTop=0;}
+function closePerfil(){document.getElementById('pp').style.display='none';render();}
+function cityChg(){var v=document.getElementById('pp-city').value;document.getElementById('pp-man').style.display=v==='x'?'block':'none';}
+function hrChg(){document.getElementById('pp-bt').disabled=document.getElementById('pp-nohr').checked;}
+function renderPerfil(){var m=S.me,D=meData(),cs='<option value="">escolha a cidade</option>'+CITIES.map(function(c,i){return '<option value="'+i+'"'+(String(m.city)===String(i)?' selected':'')+'>'+c[0]+'</option>';}).join('')+'<option value="x"'+(m.city==='x'?' selected':'')+'>outra cidade (digitar)</option>';
+ var res='<div class="res"><div><small class="fl">sol</small><span class="pill">'+D.sign.z[0]+'</span></div><div><small class="fl">lua</small><span class="pill">'+(m.moonS||'—')+'</span></div><div><small class="fl">ascendente</small><span class="pill">'+(m.ascS||'—')+'</span></div></div>';
+ var nt=[];if(m.moonS&&m.moonNote)nt.push(m.moonNote);if(m.calcAt&&!m.ascS)nt.push('para o ascendente preciso da hora e da cidade de nascimento.');
+ document.getElementById('pp').innerHTML='<div class="ppw"><div class="addrow"><button class="chip" onclick="closePerfil()">‹ voltar</button></div>'
+ +'<section class="card tint" style="margin-top:12px"><h2>'+ic('eu')+'meu perfil</h2><div style="display:flex;gap:12px;align-items:center"><label class="av" id="pav" style="margin:0"><span id="plogo"></span><input type="file" accept="image/*" onchange="profPhoto(this)"></label><div style="flex:1;min-width:0"><small class="fl">meu nome</small><input class="txt" id="pp-name" maxlength="30" placeholder="seu nome" value="'+esc(m.name||'')+'" oninput="S.me.name=this.value;save()"></div></div>'
+ +'<div class="fg" style="margin-top:10px"><small class="fl">frase do perfil</small><input class="txt" id="pp-sub" maxlength="42" placeholder="ex: dolly girl · law of assumption" value="'+esc(m.sub||'')+'" oninput="S.me.sub=this.value;save()"></div>'
+ +'<div class="addrow"><label class="add" style="position:relative;overflow:hidden">escolher foto<input type="file" accept="image/*" onchange="profPhoto(this)"></label><button class="chip" onclick="delete S.me.photo;save();updateProf();renderPerfil()">tirar foto</button></div></section>'
+ +'<section class="card"><h2>'+ic('dia')+'meus dados de nascimento</h2>'
+ +'<div class="fg"><small class="fl">data de nascimento</small><input class="txt" type="date" id="pp-bd" value="'+m.d+'" max="'+iso(new Date())+'"></div>'
+ +'<div class="fg2"><div class="fg"><small class="fl">hora de nascimento</small><input class="txt" type="time" id="pp-bt" value="'+(m.bt||'')+'"'+(m.nohr?' disabled':'')+'></div><div class="fg"><small class="fl">cidade</small><select class="txt" id="pp-city" onchange="cityChg()">'+cs+'</select></div></div>'
+ +'<label class="chk"><input type="checkbox" id="pp-nohr" onchange="hrChg()"'+(m.nohr?' checked':'')+'><span>não sei a hora</span></label>'
+ +'<div id="pp-man" style="display:'+(m.city==='x'?'block':'none')+'"><div class="fg2"><div class="fg"><small class="fl">latitude</small><input class="txt" id="pp-lat" inputmode="decimal" placeholder="-23.55" value="'+(m.city==='x'&&m.lat!=null?m.lat:'')+'"></div><div class="fg"><small class="fl">longitude</small><input class="txt" id="pp-lon" inputmode="decimal" placeholder="-46.63" value="'+(m.city==='x'&&m.lon!=null?m.lon:'')+'"></div></div><div class="fg"><small class="fl">fuso (horas em relação a greenwich)</small><input class="txt" id="pp-tz" inputmode="decimal" placeholder="-3" value="'+(m.city==='x'&&m.tz!=null?m.tz:'')+'"></div></div>'
+ +'<label class="chk"><input type="checkbox" id="pp-dst"'+(m.dst?' checked':'')+'><span>nasci em horário de verão</span></label>'
+ +'<button class="bigbtn" onclick="calcMap()">calcular e salvar dados</button>'
+ +'<p class="note">o ascendente muda de signo a cada 2 horas mais ou menos, então a hora precisa estar certa. a lua é calculada com precisão de cerca de 0,3°. quem nasceu no brasil entre outubro e fevereiro, em alguns anos, pode ter nascido em horário de verão.</p></section>'
+ +'<section class="card tint"><h2>'+ic('tar')+'meu mapa</h2>'+res+(nt.length?'<p class="note">'+nt.join(' ')+'</p>':'')+'</section>'
+ +'<button class="wipe" onclick="askWipe()">apagar todos os meus dados</button></div>';
+ document.getElementById('pav').style.backgroundImage=m.photo?'url('+m.photo+')':'';document.getElementById('plogo').innerHTML=document.getElementById('logo').innerHTML;document.getElementById('plogo').style.display=m.photo?'none':'';
+ noEmoji(document.getElementById('pp'));}
+function calcMap(){var g=function(i){return document.getElementById(i);},bd=g('pp-bd').value;if(!bd){toast('coloque a data de nascimento');return;}
+ var no=g('pp-nohr').checked,bt=g('pp-bt').value,cv=g('pp-city').value,dst=g('pp-dst').checked,lat=null,lon=null,tz=null;
+ if(cv==='x'){var f=function(i){return parseFloat(String(g(i).value).replace(',','.'));};lat=f('pp-lat');lon=f('pp-lon');tz=f('pp-tz');
+  if(!(lat>=-66&&lat<=66)||!(lon>=-180&&lon<=180)||!(tz>=-12&&tz<=14)){toast('confira latitude, longitude e fuso');return;}}
+ else if(cv!==''){var c=CITIES[Number(cv)];lat=c[1];lon=c[2];tz=c[3];}
+ if(!no&&!bt){toast('coloque a hora ou marque "não sei a hora"');return;}
+ if(!no&&cv===''){toast('escolha a cidade para saber o fuso');return;}
+ var p=bd.split('-').map(Number),hh=no?12:Number(bt.split(':')[0])+Number(bt.split(':')[1])/60,tzz=tz==null?-3:tz,ut=hh-tzz-(dst?1:0),jd=astJD(p[0],p[1],p[2])+ut/24;
+ var ml=astMoon(jd),dg=ml%30,m=S.me;m.d=bd;m.bt=no?'':bt;m.nohr=no;m.city=cv;m.lat=lat;m.lon=lon;m.tz=tz;m.dst=dst;m.moonS=astTxt(ml);m.moon=SGN[Math.floor(ml/30)];
+ m.moonNote=no?((dg<3.5||dg>26.5)?'sem a hora exata, a lua pode estar no signo vizinho ('+(dg<3.5?SGN[(Math.floor(ml/30)+11)%12]:SGN[(Math.floor(ml/30)+1)%12])+').':'a lua foi calculada para o meio-dia.'):((dg<1||dg>29)?'a lua está muito perto da virada de signo, confira a hora.':'');
+ if(!no&&lat!=null){var al=astAsc(jd,lat,lon);m.ascS=astTxt(al);m.asc=SGN[Math.floor(al/30)];}else{delete m.ascS;delete m.asc;}
+ m.calcAt=Date.now();save();updateProf();renderPerfil();toast('dados salvos ♡');}
+function askWipe(){document.getElementById('sh').innerHTML='<h2 style="margin:0 0 6px;font-family:var(--fm)">apagar todos os meus dados?</h2><p class="note" style="margin:0 0 14px">isso apaga o perfil, o diário, as intenções e as imagens guardadas neste aparelho. se quiser, baixe um backup antes.</p><div class="addrow" style="justify-content:center"><button class="chip" onclick="closeModal()">cancelar</button><button class="add" onclick="wipeAll()">apagar tudo</button></div>';document.getElementById('md').style.display='flex';}
+function wipeAll(){try{localStorage.removeItem(KEY);}catch(e){}location.reload();}
+var MM=[
+ {t:'lua nova',f:'o céu escuro, o ponto zero do ciclo. momento de silêncio, de plantar intenção e de começar sem pressa. o que você semeia agora cresce nas próximas semanas.',p:'definir intenção, recomeçar, descansar, planejar o ciclo.'},
+ {t:'lua crescente',f:'a luz começa a aparecer. a intenção ganha forma e pede os primeiros passos, mesmo pequenos. energia de coragem e de iniciar.',p:'dar o primeiro passo, começar hábitos, juntar o que precisa.'},
+ {t:'quarto crescente',f:'metade iluminada: tensão entre o plano e a realidade. aparecem obstáculos e é hora de decidir e agir com firmeza.',p:'resolver, ajustar o plano, persistir, tomar decisões.'},
+ {t:'gibosa crescente',f:'quase cheia. fase de refinar, corrigir detalhes e confiar no processo enquanto o resultado amadurece.',p:'revisar, melhorar, ter paciência, preparar a colheita.'},
+ {t:'lua cheia',f:'a luz no máximo. tudo fica visível e as emoções ficam mais intensas. é o momento de colher, celebrar e perceber o que já está claro.',p:'celebrar, agradecer, finalizar, ritual de lua cheia, soltar o que pesa.'},
+ {t:'gibosa minguante',f:'a luz começa a recuar. fase de dividir o que aprendeu, agradecer e compartilhar o que o ciclo trouxe.',p:'compartilhar, retribuir, estudar, anotar aprendizados.'},
+ {t:'quarto minguante',f:'metade iluminada de novo, agora indo embora. hora de soltar, cortar o que não serve e fazer limpeza, por dentro e por fora.',p:'desapegar, organizar, perdoar, encerrar pendências.'},
+ {t:'lua minguante',f:'a última luz antes do escuro. fase de recolhimento, descanso e fechamento. o corpo e a mente pedem pausa para o ciclo recomeçar.',p:'descansar, dormir bem, ficar em silêncio, limpar e se preparar.'}];
+function moonInfo(){var f=moonF(new Date()),i=Math.floor(f*8+.5)%8;return {f:f,i:i,ill:Math.round((1-Math.cos(2*Math.PI*f))/2*100),day:Math.floor(f*29.53)+1};}
+function openMoon(){var m=moonInfo(),x=MM[m.i],p=planet(new Date());
+ document.getElementById('sh').innerHTML='<div style="text-align:center">'+moonSvg(m.f,84)+'<h2 style="margin:10px 0 2px;font-family:var(--fm);justify-content:center;text-align:center">'+x.t+'</h2><p class="note" style="margin:0">'+m.ill+'% iluminada · dia '+m.day+' do ciclo · hoje é dia de '+p.day+'</p></div><p style="line-height:1.55;margin:14px 0 8px">'+x.f+'</p><p class="note" style="margin:0 0 14px"><b>bom para:</b> '+x.p+'</p><div style="text-align:center"><button class="chip" onclick="closeModal()">fechar</button></div>';
+ document.getElementById('md').style.display='flex';}
+function updateProf(){var now=new Date(),p=planet(now),D=meData(),yn=red(ds(D.d)+ds(D.m)+ds(D.cy)),m=S.me,g=function(i){return document.getElementById(i);};
+ g('pf-sg').textContent=D.sign.z[0];g('pf-pe').textContent=CARDS[cidx(D.pn)].pt;g('pf-an').textContent=CARDS[cidx(yn)].pt;g('pf-as').textContent=m.asc||'calcular';g('pf-lu').textContent=m.moon||'calcular';var lp=lifePath(D);g('pf-cv').textContent=lp+' · '+LPM[lp][0].replace(' (mestre)','').replace(/^o /,'');
+ g('av').style.backgroundImage=m.photo?'url('+m.photo+')':'';g('logo').style.display=m.photo?'none':'';
+ g('pname').textContent=m.name||'seu nome';g('psub').textContent=m.sub||(moonName(moonF(now))+' · dia de '+p.day);
+ g('hb').innerHTML=moonSvg(moonF(now),28);
+ var pv=document.getElementById('pav');if(pv){pv.style.backgroundImage=m.photo?'url('+m.photo+')':'';document.getElementById('plogo').style.display=m.photo?'none':'';}}
+setInterval(function(){updateProf();},600000);document.addEventListener('visibilitychange',function(){if(!document.hidden)updateProf();});
+
+/* ===== estado ===== */
+var KEY='arcana-v1',S={diary:[],cardimg:{},daily:null,spread:null,resh:{},theme:'auto',me:{d:'2008-04-29',name:'',sub:'',f:{},int:{}}};
+try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);for(var k in S)if(o[k]!=null)S[k]=o[k];if(o.last3&&!o.spread)S.spread={n:3,ids:o.last3,q:''};}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true;}catch(e){toast('memória cheia, tire algumas imagens de cartas');return false;}}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display='none';},3000);}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function rnd(n){var a=new Uint32Array(1);(window.crypto||window.msCrypto).getRandomValues(a);return a[0]%n;}
+function pick(k){var all=[],r=[];for(var i=0;i<22;i++)all.push(i);while(r.length<k){r.push(all.splice(rnd(all.length),1)[0]);}return r;}
+var tab='eu',sel=null,lab='he',dType='sonho',dCard='',dText='',dFilter='todos',dSearch='',spN=3,qText='',sgText='',sgNoV=false,msgI=null;
+function go(t){tab=t;render();window.scrollTo(0,0);}
+function applyTheme(){var r=document.documentElement;if(S.theme==='light'||S.theme==='dark')r.setAttribute('data-theme',S.theme);syncMeta();}
+function setTheme(t){S.theme=t;save();var r=document.documentElement;if(t==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);syncMeta();render();}
+
+/* ===== lua e hora planetária ===== */
+function moonF(d){var ref=Date.UTC(2000,0,6,18,14),syn=29.530588853,x=((d.getTime()-ref)/864e5)%syn;if(x<0)x+=syn;return x/syn;}
+var MN=['lua nova','lua crescente','quarto crescente','gibosa crescente','lua cheia','gibosa minguante','quarto minguante','lua minguante'];
+function moonName(f){return MN[Math.floor(f*8+.5)%8];}
+function moonSvg(f,s){var r=10,a=2*Math.PI*f,rx=Math.abs(Math.cos(a))*r,cc=Math.cos(a),wax=f<.5,d;
+ if(wax)d='M12 2A10 10 0 0 1 12 22A'+rx+' 10 0 0 '+(cc>0?0:1)+' 12 2Z';else d='M12 2A10 10 0 0 0 12 22A'+rx+' 10 0 0 '+(cc>0?1:0)+' 12 2Z';
+ return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#2D3A47"/><path d="'+d+'" fill="#FFF7E6"/><circle cx="12" cy="12" r="10" fill="none" stroke="#A9B7C6" stroke-width="1"/></svg>';}
+var DR=['sol','lua','marte','mercúrio','júpiter','vênus','saturno'],CH=['saturno','júpiter','marte','sol','vênus','mercúrio','lua'];
+function planet(now){var d=new Date(now.getTime()-6*36e5),day=DR[d.getDay()],h=(now.getHours()-6+24)%24;return {day:day,hour:CH[(CH.indexOf(day)+h)%7]};}
+
+/* ===== cartas ===== */
+function inner(i){var c=CARDS[i],im=cimg(i);return im?'':'<span class="cr">'+c.r+'</span><span class="ch">'+c.he+'</span><span class="cn">'+esc(c.pt)+'</span>';}
+function face(i,cls){var c=CARDS[i],im=cimg(i);return '<div class="cf '+c.g+' '+(cls||'')+'" '+(im?'style="background-image:url(\''+im+'\')"':'')+' onclick="openCard('+i+')">'+inner(i)+'</div>';}
+function faceStatic(i,cls){var c=CARDS[i],im=cimg(i);return '<div class="cf '+c.g+' '+(cls||'')+'" '+(im?'style="background-image:url(\''+im+'\')"':'')+'>'+inner(i)+'</div>';}
+function kw(c){return c.k.map(function(k){return '<span class="tag">'+k+'</span>';}).join('');}
+function openCard(i){var c=CARDS[i],p=PATHS.filter(function(x){return x[0]===c.p;})[0],a=SEPH[p[1]-1],b=SEPH[p[2]-1],im=S.cardimg[i];
+ var h='<div style="display:flex;justify-content:flex-end"><button class="x" onclick="closeModal()" aria-label="Fechar">'+ic('x',20)+'</button></div>'+faceStatic(i,'big');
+ h+='<h2 style="justify-content:center;margin-top:12px"><span class="rm">'+c.r+'</span> · '+esc(c.pt)+'</h2><div class="sub" style="text-align:center">'+esc(c.en)+'</div>';
+ h+='<div style="text-align:center"><span class="tag s heb">'+c.he+' '+c.hn+'</span><span class="tag">'+c.an+'</span><span class="tag g">'+GN[c.g]+'</span><span class="tag s">caminho '+c.p+'</span></div>';
+ h+='<p style="line-height:1.5;margin:12px 0 6px">'+esc(c.f)+'</p><div>'+kw(c)+'</div>';
+ h+='<p class="note">liga '+a.n+' a '+b.n+' na árvore da vida.</p>'+(c.nt?'<p class="note">'+c.nt+'</p>':'');
+ h+='<div class="addrow" style="margin-top:12px"><button class="add" onclick="seeInTree('+c.p+')">'+ic('arv')+'ver na árvore</button><label class="chip">minha imagem<input type="file" accept="image/*" onchange="cardPhoto(this,'+i+')"></label>'+(im?'<button class="chip" onclick="rmCardPhoto('+i+')">tirar</button>':'')+'</div>';
+ document.getElementById('sh').innerHTML=h;document.getElementById('md').style.display='flex';}
+function closeModal(){document.getElementById('md').style.display='none';}
+function seeInTree(n){closeModal();tab='arv';sel={k:'p',id:n};render();window.scrollTo(0,0);}
+function cardPhoto(inp,i){var f=inp.files&&inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){
+  var W=420,H=630,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  var s=Math.max(W/im.width,H/im.height),w=im.width*s,h=im.height*s;x.drawImage(im,(W-w)/2,(H-h)/2,w,h);
+  S.cardimg[i]=c.toDataURL('image/jpeg',.78);if(save())toast('imagem guardada ♡');openCard(i);render();};
+  im.onerror=function(){toast('não consegui abrir essa imagem');};im.src=r.result;};r.readAsDataURL(f);inp.value='';}
+function rmCardPhoto(i){delete S.cardimg[i];save();openCard(i);render();}
+
+/* ===== árvore ===== */
+var showMe=true;
+function myMarks(){var D=meData(),yn=red(ds(D.d)+ds(D.m)+ds(D.cy)),lp=lifePath(D),ls=lp>10?red(lp):lp,mi=D.sign.minor,ms=((mi-22)%14)+1,rev=function(ci){for(var n in PC)if(PC[n]===ci)return Number(n);return 0;},pa={},sp={};
+ var add=function(o,k,t){(o[k]=o[k]||[]).push(t);};
+ add(pa,rev(cidx(D.pn)),'arcano pessoal');add(pa,rev(cidx(yn)),'arcano do ano');add(pa,rev(D.sign.card),'seu signo ('+D.sign.z[0]+')');
+ add(sp,ls,'caminho da vida '+lp);
+ var rg={sol:6,lua:9,mercúrio:8,vênus:7,marte:5,júpiter:4,saturno:3}[D.sign.z[5]];if(rg)add(sp,rg,'regente do signo ('+D.sign.z[5]+')');
+ if(ms>=1&&ms<=10)add(sp,ms,'decanato (carta '+ms+')');
+ return {p:pa,s:sp};}
+function myLegend(){var m=myMarks(),h='';
+ Object.keys(m.p).forEach(function(n){var c=CARDS[PC[n]];h+='<div class="leg"><span class="dotm"></span><div><b>caminho '+n+' · <span class="heb">'+c.he+'</span> '+esc(c.pt)+'</b><br>'+m.p[n].join(' + ')+'</div></div>';});
+ Object.keys(m.s).forEach(function(n){var q=SEPH[n-1];h+='<div class="leg"><span class="dotm"></span><div><b>esfera '+n+' · '+q.n+'</b><br>'+m.s[n].join(' + ')+'</div></div>';});
+ return h;}
+function toggleMe(){showMe=!showMe;render();}
+function pLabel(n){var c=CARDS[PC[n]];return lab==='he'?c.he:lab==='rom'?c.r:lab==='ast'?c.as:String(n);}
+function treeSvg(){
+ var mk=showMe?myMarks():{p:{},s:{}},hs=DS[planet(new Date()).day],h='<svg viewBox="0 0 400 700" role="img" aria-label="árvore da vida">';
+ PATHS.forEach(function(p){var a=POS[p[1]],b=POS[p[2]],on=sel&&sel.k==='p'&&sel.id===p[0];
+  h+='<line class="tl'+(on?' on':(mk.p[p[0]]?' me':''))+'" x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'"/>';});
+ h+='<circle cx="200" cy="198" r="12" fill="var(--surface)" style="stroke:var(--muted)" stroke-width="1.5" stroke-dasharray="3 3"/><text x="200" y="198" class="snum" style="font-size:9px;fill:var(--muted)">?</text><circle cx="200" cy="198" r="16" fill="transparent" onclick="selD()" style="cursor:pointer"/>';
+ PATHS.forEach(function(p){var a=POS[p[1]],b=POS[p[2]];h+='<line class="hit" x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" onclick="selP('+p[0]+')"/>';});
+ SEPH.forEach(function(s){var p=POS[s.id],on=sel&&sel.k==='s'&&sel.id===s.id;
+  h+='<g class="sp'+(on?' on':'')+'" onclick="selS('+s.id+')"><circle class="c" cx="'+p[0]+'" cy="'+p[1]+'" r="25" fill="'+s.c+'"/><text class="snum" x="'+p[0]+'" y="'+p[1]+'" fill="'+s.tc+'">'+s.id+'</text></g><text class="sn" x="'+p[0]+'" y="'+(p[1]+41)+'">'+s.n+'</text>';});
+ Object.keys(mk.s).forEach(function(n){var q=POS[n];h+='<circle class="mine" cx="'+q[0]+'" cy="'+q[1]+'" r="30"/>';});
+ h+='<circle class="today" cx="'+POS[hs][0]+'" cy="'+POS[hs][1]+'" r="32"/>';
+ PATHS.forEach(function(p){var a=POS[p[1]],b=POS[p[2]],t=LT[p[0]]||.5,x=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t,tx=pLabel(p[0]),w=Math.max(24,tx.length*9+10),on=sel&&sel.k==='p'&&sel.id===p[0];
+  var cl=(lab==='he'?'heb':'sym');
+  h+='<g class="pl'+(on?' on':'')+(mk.p[p[0]]?' me':'')+'" onclick="selP('+p[0]+')"><rect x="'+(x-w/2)+'" y="'+(y-11)+'" width="'+w+'" height="22" rx="11"/><text class="'+cl+'" x="'+x+'" y="'+y+'">'+tx+(lab==='ast'&&/[☿-♓☉]/.test(tx)?'\uFE0E':'')+'</text></g>';});
+ return h+'</svg>';}
+function selS(i){sel={k:'s',id:i};render();}
+function selP(n){sel={k:'p',id:n};render();}
+function selD(){sel={k:'d'};render();}
+function randPath(){selP(PATHS[rnd(PATHS.length)][0]);}
+function chipP(n){var c=CARDS[PC[n]];return '<button class="chip" onclick="selP('+n+')"><span class="heb">'+c.he+'</span> '+esc(c.pt)+'</button>';}
+function infoHtml(){
+ var hs=DS[planet(new Date()).day];
+ if(!sel)return '<div class="info"><div class="tt">toque numa esfera ou num caminho</div><p class="note">as dez esferas são as sephiroth. os 22 caminhos entre elas são as cartas dos arcanos maiores.</p></div>';
+ if(sel.k==='d')return '<div class="info"><div class="tt">'+DAATH.n+' <span class="he heb">'+DAATH.he+'</span></div><span class="tag">'+DAATH.t+'</span><p style="line-height:1.5;margin:8px 0 0">'+DAATH.tx+'</p></div>';
+ if(sel.k==='s'){var s=SEPH[sel.id-1],ps=PATHS.filter(function(p){return p[1]===s.id||p[2]===s.id;});
+  return '<div class="info"><div class="tt">'+s.id+' · '+s.n+' <span class="he heb">'+s.he+'</span></div><span class="tag">'+s.t+'</span><span class="tag s">'+s.pl+'</span>'+(s.id===hs?'<span class="tag g">rege o dia de hoje</span>':'')+'<p style="line-height:1.5;margin:8px 0">'+s.tx+'</p><h3>caminhos que passam aqui</h3><div class="chips">'+ps.map(function(p){return chipP(p[0]);}).join('')+'</div></div>';}
+ var n=sel.id,i=PC[n],c=CARDS[i],p=PATHS.filter(function(x){return x[0]===n;})[0],a=SEPH[p[1]-1],b=SEPH[p[2]-1];
+ return '<div class="info"><div style="display:flex;gap:12px;align-items:flex-start"><div style="width:96px;flex:none">'+face(i,'sm')+'</div><div><div class="tt"><span class="rm">'+c.r+'</span> · '+esc(c.pt)+'</div><div><span class="tag s heb">'+c.he+' '+c.hn+'</span><span class="tag">'+c.an+'</span><span class="tag g">'+GN[c.g]+'</span></div><p class="note" style="margin-top:6px">caminho '+n+': liga <b>'+a.n+'</b> a <b>'+b.n+'</b></p></div></div><p style="line-height:1.5;margin:10px 0 6px">'+esc(c.f)+'</p><div>'+kw(c)+'</div>'+(c.nt?'<p class="note">'+c.nt+'</p>':'')+'<div class="addrow"><button class="add" onclick="openCard('+i+')">abrir carta</button><button class="chip" onclick="selS('+a.id+')">'+a.n+'</button><button class="chip" onclick="selS('+b.id+')">'+b.n+'</button></div></div>';}
+function setLab(l){lab=l;render();}
+function arv(){
+ var h='<p class="sub">cada caminho é uma carta, com a letra hebraica e o astro dela, segundo a thelema. o círculo tracejado marca a esfera que rege o dia de hoje e o destaque rosa marca o que é do seu perfil.</p>';
+ h+='<div class="chips"><span style="align-self:center;color:var(--muted)">rótulos:</span>'+[['he','letras'],['rom','cartas'],['ast','astros'],['num','números']].map(function(x){return '<button class="chip'+(lab===x[0]?' on':'')+'" onclick="setLab(\''+x[0]+'\')">'+x[1]+'</button>';}).join('')+'<button class="chip" onclick="randPath()">sortear caminho</button><button class="chip'+(showMe?' on':'')+'" onclick="toggleMe()">meu perfil</button></div>';
+ return h+'<div class="tree">'+treeSvg()+'</div>'+(showMe?'<section class="card tint"><h2>'+ic('eu')+'o que é seu na árvore</h2>'+myLegend()+'<p class="note" style="margin:6px 0 0">os destaques em rosa na árvore são os seus. o círculo tracejado continua sendo a esfera do dia de hoje.</p></section>':'')+infoHtml();}
+
+/* ===== tarô ===== */
+function tarot(){
+ var td=iso(new Date()),d=S.daily&&S.daily.d===td?S.daily.i:null;
+ var h='<section class="card"><h2>'+ic('tar')+'carta do dia</h2>';
+ if(d!==null){var c=CARDS[d];h+='<div class="dayc"><div>'+face(d,'mid')+'</div><div><div class="big"><span class="rm">'+c.r+'</span> · '+esc(c.pt)+'</div><div class="note" style="margin-top:4px">'+esc(c.f)+'</div><div style="margin-top:6px">'+kw(c)+'</div><div class="addrow"><button class="chip" onclick="saveDraw(\'d\')">guardar no diário</button></div></div></div>';}
+ else h+='<p class="sub">respire, pense no seu dia e puxe.</p><button class="add" onclick="drawDaily()">puxar a carta do dia</button>';
+ h+='</section><section class="card"><h2>'+ic('tar')+'tiragem com pergunta</h2><div class="chips">'+[3,5].map(function(n){return '<button class="chip'+(spN===n?' on':'')+'" onclick="setSp('+n+')">'+n+' cartas</button>';}).join('')+'</div>';
+ h+='<input type="text" id="q" maxlength="120" placeholder="sua pergunta (opcional)" value="'+esc(qText)+'" oninput="qText=this.value"><div class="addrow"><button class="add" onclick="drawN()">sortear '+spN+' cartas</button></div>';
+ var sp=S.spread;
+ if(sp){h+=(sp.q?'<p class="note" style="margin:6px 0">“'+esc(sp.q)+'”</p>':'')+'<div class="three">'+sp.ids.map(function(i,j){return '<div><div class="lab">'+SPREADS[sp.n][j]+'</div>'+face(i,'sm')+'<div class="nm">'+esc(CARDS[i].pt)+'</div></div>';}).join('')+'</div><div class="addrow"><button class="chip" onclick="saveDraw(\'s\')">guardar no diário</button></div>';}
+ h+=(sp?readSpread(sp.ids,sp.n,sp.q):'')+'</section><section class="card"><h2>os 22 arcanos maiores</h2><p class="sub">toque numa carta. você pode colocar a sua imagem em cada uma.</p><div class="grid">'+CARDS.map(function(c,i){return '<div>'+face(i,'sm')+'</div>';}).join('')+'</div><div class="legend"><span><i style="background:#DCE5C8"></i>elemento</span><span><i style="background:#D3DCE6"></i>planeta</span><span><i style="background:#F9D6DE"></i>zodíaco</span></div></section>';
+ return h+fullSection()+menores();}
+function setSp(n){qText=(document.getElementById('q')||{}).value||qText;spN=n;render();}
+function drawDaily(){S.daily={d:iso(new Date()),i:rnd(22)};save();render();}
+function drawN(){qText=(document.getElementById('q')||{}).value||qText;S.spread={n:spN,ids:pick(spN),q:qText.trim()};save();render();}
+function saveDraw(w){var txt,ids;if(w==='d'){ids=[S.daily.i];txt='carta do dia: '+CARDS[ids[0]].pt;}else{var sp=S.spread;ids=sp.ids;txt=(sp.q?'pergunta: '+sp.q+'\n':'')+ids.map(function(i,j){return SPREADS[sp.n][j]+': '+CARDS[i].pt;}).join('\n');}
+ addEntry('tiragem',txt,ids);toast('guardado no diário ♡');}
+
+/* ===== diário ===== */
+function addEntry(type,text,cards,sig){var now=new Date(),f=moonF(now),p=planet(now);S.diary.unshift({id:uid(),t:now.getTime(),type:type,text:text,cards:cards||[],sig:sig||'',moon:moonName(f),mf:f,day:p.day,hour:p.hour});save();}
+function dlist(){
+ var q=dSearch.trim().toLowerCase(),L=S.diary.filter(function(e){return (dFilter==='todos'||e.type===dFilter)&&(!q||e.text.toLowerCase().indexOf(q)>=0);});
+ return L.length?L.map(function(e){var d=new Date(e.t);return '<div class="item"><div class="top2">'+moonSvg(e.mf||0,18)+'<span class="tag">'+e.type+'</span><span class="d">'+d.toLocaleDateString('pt-BR',{day:'numeric',month:'short'})+' · '+e.moon+' · '+e.day+'</span><button class="x" aria-label="Apagar" onclick="delEntry(\''+e.id+'\')">×</button></div>'+(e.cards&&e.cards.length?'<div style="margin-top:4px">'+e.cards.map(function(i){return '<span class="tag g"><span class="rm">'+CARDS[i].r+'</span> '+CARDS[i].pt+'</span>';}).join('')+'</div>':'')+(e.sig?'<div class="sigv" style="justify-content:flex-start">'+sigilSvg(e.sig,92,false)+'</div>':'')+'<p>'+esc(e.text)+'</p></div>';}).join(''):'<div class="empty"><span class="kao">(˶ᵔ ᵕ ᵔ˶)</span> nada por aqui</div>';}
+function diary(){
+ var h='<section class="card tint"><h2>'+ic('dia')+'nova anotação</h2><div class="chips">'+TYPES.map(function(t){return '<button class="chip'+(dType===t?' on':'')+'" onclick="setType(\''+t+'\')">'+t+'</button>';}).join('')+'</div>';
+ h+='<textarea id="dt" placeholder="sonho, ritual, avistamento, o que quiser guardar..." oninput="dText=this.value">'+esc(dText)+'</textarea>';
+ h+='<div class="row" style="margin-top:8px"><select id="dc" onchange="dCard=this.value"><option value="">sem carta</option>'+CARDS.map(function(c,i){return '<option value="'+i+'"'+(String(i)===dCard?' selected':'')+'>'+c.r+' · '+c.pt+'</option>';}).join('')+'</select><button class="add" onclick="saveEntry()">guardar ♡</button></div></section>';
+ h+='<div class="chips">'+['todos'].concat(TYPES).map(function(t){return '<button class="chip'+(dFilter===t?' on':'')+'" onclick="setFilter(\''+t+'\')">'+t+'</button>';}).join('')+'</div>';
+ h+='<input type="text" id="ds" placeholder="buscar nas anotações" value="'+esc(dSearch)+'" oninput="dSearch=this.value;document.getElementById(\'dl\').innerHTML=dlist()" style="margin-bottom:12px">';
+ return h+'<section class="card" id="dl">'+dlist()+'</section>';}
+function setType(t){dText=(document.getElementById('dt')||{}).value||dText;dType=t;render();}
+function setFilter(t){dFilter=t;render();}
+function saveEntry(){var t=(document.getElementById('dt').value||'').trim();if(!t){document.getElementById('dt').focus();return;}addEntry(dType,t,dCard===''?[]:[Number(dCard)]);dText='';dCard='';toast('guardado ♡');render();}
+function delEntry(id){if(!confirm('apagar essa anotação?'))return;S.diary=S.diary.filter(function(e){return e.id!==id;});save();render();}
+
+/* ===== rituais ===== */
+function sigilLetters(txt,noV){var t=String(txt).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z]/g,''),out='';for(var i=0;i<t.length;i++){var ch=t[i];if(noV&&'aeiou'.indexOf(ch)>=0)continue;if(out.indexOf(ch)<0)out+=ch;}return out;}
+function sigilSvg(letters,size,ring){
+ var R=100,C=120,pts=letters.split('').map(function(ch){var a=(ch.charCodeAt(0)-97)*2*Math.PI/26-Math.PI/2;return [C+R*Math.cos(a),C+R*Math.sin(a)];}),h='<svg width="'+size+'" height="'+size+'" viewBox="0 0 240 240" role="img" aria-label="sigilo">';
+ if(ring){h+='<circle cx="120" cy="120" r="100" fill="none" style="stroke:var(--line)" stroke-width="1.5"/>';for(var i=0;i<26;i++){var a=i*2*Math.PI/26-Math.PI/2;h+='<text x="'+(C+114*Math.cos(a))+'" y="'+(C+114*Math.sin(a))+'" text-anchor="middle" dominant-baseline="central" style="fill:var(--muted)" font-size="9">'+String.fromCharCode(97+i)+'</text>';}}
+ if(pts.length>1){h+='<polyline points="'+pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ')+'" fill="none" style="stroke:var(--ink)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>';
+  h+='<circle cx="'+pts[0][0].toFixed(1)+'" cy="'+pts[0][1].toFixed(1)+'" r="5" fill="none" style="stroke:var(--rose)" stroke-width="2.2"/>';
+  var a=pts[pts.length-2],b=pts[pts.length-1],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.sqrt(dx*dx+dy*dy)||1,nx=-dy/L*7,ny=dx/L*7;
+  h+='<line x1="'+(b[0]+nx).toFixed(1)+'" y1="'+(b[1]+ny).toFixed(1)+'" x2="'+(b[0]-nx).toFixed(1)+'" y2="'+(b[1]-ny).toFixed(1)+'" style="stroke:var(--rose)" stroke-width="2.6" stroke-linecap="round"/>';}
+ return h+'</svg>';}
+function sgUpd(){var l=sigilLetters(sgText,sgNoV);document.getElementById('sgv').innerHTML=l.length>1?sigilSvg(l,260,true):'<div class="empty">escreva sua intenção para formar o sigilo</div>';document.getElementById('sgl').textContent=l;}
+function sgToggle(){sgNoV=!sgNoV;render();}
+function sgSave(){var l=sigilLetters(sgText,sgNoV);if(l.length<2){toast('escreva uma intenção maior');return;}addEntry('ritual','sigilo: '+sgText.trim()+'\nletras: '+l,[],l);toast('sigilo guardado ♡');}
+function tglResh(i){var td=iso(new Date()),l=S.resh[td]||(S.resh[td]=[]),k=l.indexOf(i);if(k>=0)l.splice(k,1);else l.push(i);save();render();}
+function reshStreak(){var n=0,d=new Date();if(!(S.resh[iso(d)]||[]).length)d.setDate(d.getDate()-1);while((S.resh[iso(d)]||[]).length){n++;d.setDate(d.getDate()-1);}return n;}
+function rit(){
+ var now=new Date(),p=planet(now),hs=DS[p.day],s=SEPH[hs-1],td=iso(now),done=S.resh[td]||[],w=WORDS[Math.floor(now.getTime()/864e5)%3];
+ var h='<section class="card tint"><h2>'+ic('rit')+'hoje</h2><div class="moonrow">'+moonSvg(moonF(now),48)+'<div><div class="big">dia de '+p.day+'</div><div class="note" style="margin-top:2px">'+moonName(moonF(now))+' · rege '+s.n+' · hora de '+p.hour+' (aprox.)</div></div></div><p class="quote">“'+w+'”</p><div class="note" style="margin-top:0">do livro da lei, de aleister crowley, em tradução livre.</div><div class="addrow"><button class="chip" onclick="sel={k:\'s\',id:'+hs+'};go(\'arv\')">ver '+s.n+' na árvore</button></div></section>';
+ h+='<section class="card"><h2>horas planetárias</h2><div class="hrs">'+[0,1,2,3,4,5,6,7].map(function(k){var t=new Date(now.getFullYear(),now.getMonth(),now.getDate(),now.getHours()+k);return '<div class="'+(k===0?'on':'')+'"><span>'+String(t.getHours()).padStart(2,'0')+'h</span><b>'+planet(t).hour+'</b></div>';}).join('')+'</div><p class="note">estimativa com o dia entre 6h e 18h, sem o nascer do sol real.</p></section>';
+ var st=reshStreak(),days=[];for(var i=6;i>=0;i--)days.push(new Date(now.getFullYear(),now.getMonth(),now.getDate()-i));
+ h+='<section class="card"><h2>'+ic('rit')+'saudações ao sol</h2><p class="sub" style="margin-bottom:6px">as quatro do liber resh: marque as que você fez hoje.'+(st?' ♡ '+st+(st===1?' dia seguido':' dias seguidos'):'')+'</p>';
+ h+=RESH.map(function(r,i){var on=done.indexOf(i)>=0;return '<div class="resh'+(on?' done':'')+'"><button class="ck" aria-label="Marcar" onclick="tglResh('+i+')">'+(on?'✓':'')+'</button><div class="rt"><b>'+r[0]+'</b><span class="note" style="margin:0">'+r[1]+'</span></div></div>';}).join('');
+ h+='<div class="week">'+days.map(function(d){var n=(S.resh[iso(d)]||[]).length;return '<div><i class="'+(n?'a'+n:'')+'"></i>'+'dstqqss'[d.getDay()]+'</div>';}).join('')+'</div></section>';
+ h+='<section class="card"><h2>sigilo</h2><p class="sub" style="margin-bottom:8px">escreva o que deseja como se já fosse verdade. as letras repetidas saem e o que sobra vira um desenho.</p><textarea id="sg" maxlength="120" placeholder="ex: eu durmo em paz" oninput="sgText=this.value;sgUpd()">'+esc(sgText)+'</textarea>';
+ h+='<div class="chips"><button class="chip'+(sgNoV?' on':'')+'" onclick="sgToggle()">sem vogais</button></div><div class="sigv" id="sgv"></div><div class="sigl" id="sgl"></div><div class="addrow" style="justify-content:center"><button class="add" onclick="sgSave()">guardar no diário</button></div></section>';
+ return h+ritosExtra();}
+
+/* ===== contato ===== */
+function contato(){
+ if(msgI===null)msgI=Math.floor(Date.now()/864e5)%MSGS.length;
+ var h='<section class="card tint"><h2>'+ic('con')+'mensagem de hoje</h2><p class="quote" id="msg">'+MSGS[msgI]+'</p><div class="addrow"><button class="chip" onclick="msgI=(msgI+1+rnd(MSGS.length-1))%MSGS.length;document.getElementById(\'msg\').textContent=MSGS[msgI]">outra mensagem</button></div></section>';
+ h+='<section class="card"><h2>o que cruza thelema e céu</h2><p class="note" style="margin-top:0">tudo aqui é folclore, crença e história de ideias. nada é apresentado como fato comprovado.</p>';
+ h+=LORE.map(function(l){return '<details class="lore"><summary>'+l.t+' <span class="tag s">'+l.s+'</span></summary><p>'+l.x+'</p></details>';}).join('')+'</section>';
+ h+='<section class="card"><h2>seu diário de contato</h2><p class="sub">sonhos com naves, luzes no céu, sincronicidades. guarde com data e lua.</p><button class="add" onclick="startContato()">anotar contato</button></section>';
+ return h;}
+function startContato(){dType='contato';tab='dia';render();window.scrollTo(0,0);setTimeout(function(){var e=document.getElementById('dt');if(e)e.focus();},60);}
+
+/* ===== backup ===== */
+function exportData(){try{var b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='arcana-backup-'+iso(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},4000);toast('backup salvo ♡');}catch(e){toast('não consegui baixar o backup');}}
+function importData(inp){var f=inp.files&&inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var o;try{o=JSON.parse(r.result);if(!o||typeof o!=='object'||!Array.isArray(o.diary))throw 0;}catch(e){toast('arquivo de backup inválido');return;}if(!confirm('restaurar o backup? isso troca o que está no app agora.'))return;try{localStorage.setItem(KEY,JSON.stringify(o));location.reload();}catch(e){toast('não consegui restaurar');}};r.readAsText(f);inp.value='';}
+
+/* ===== render ===== */
+function noEmoji(root){var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n,re=/([\u2609\u263D-\u2653\u2640\u2642\u2643\u2644])(?!\uFE0E)/g;while(n=w.nextNode()){if(re.test(n.nodeValue)){re.lastIndex=0;n.nodeValue=n.nodeValue.replace(re,'$1\uFE0E');}re.lastIndex=0;}}
+function render(){
+ var now=new Date(),p=planet(now),f=moonF(now);
+ document.getElementById('ttl').innerHTML=TN[tab]+'<span class="kao">'+KAO[tab]+'</span>';
+ document.getElementById('hsub').textContent=SUB[tab];updateProf();document.getElementById('tg').textContent=effTheme()==='dark'?'☀':'☾';
+ var pr=document.querySelector('header.prof');pr.hidden=true;document.body.appendChild(pr);
+ document.getElementById('app').innerHTML=tab==='eu'?eu():tab==='arv'?arv():tab==='tar'?tarot():tab==='dia'?diary():tab==='rit'?rit():tab==='est'?est():contato();
+ if(tab==='eu'){var ap=document.getElementById('app');pr.hidden=false;ap.insertBefore(pr,ap.firstChild);}
+ noEmoji(document.getElementById('ttl'));noEmoji(document.getElementById('app'));
+ if(tab==='rit')sgUpd();
+ document.getElementById('foot').innerHTML='<button class="chip" onclick="exportData()">baixar backup</button><label class="chip">restaurar<input type="file" accept=".json,application/json" onchange="importData(this)"></label>';
+ ORDER.forEach(function(k){document.getElementById('n-'+k).classList.toggle('on',tab===k);});
+}
+document.getElementById('tabs').innerHTML=ORDER.map(function(k){return '<button id="n-'+k+'" onclick="go(\''+k+'\')">'+ic(k,20)+TS[k]+'</button>';}).join('');
+document.getElementById('logo').innerHTML='<svg width="28" height="28" viewBox="0 0 400 700"><g stroke="#A9B7C6" stroke-width="16" fill="none"><path d="M200 50L320 130L320 270L200 330L80 270L80 130Z M200 330L320 430L200 520L80 430Z M200 520V640 M200 50L200 330 M320 130L80 130 M320 270L80 270 M320 430L80 430"/></g><g fill="#B46A72"><circle cx="200" cy="50" r="46"/><circle cx="320" cy="130" r="46"/><circle cx="80" cy="130" r="46"/><circle cx="320" cy="270" r="46"/><circle cx="80" cy="270" r="46"/><circle cx="200" cy="330" r="46" fill="#A8B58A"/><circle cx="320" cy="430" r="46"/><circle cx="80" cy="430" r="46"/><circle cx="200" cy="520" r="46"/><circle cx="200" cy="640" r="46"/></g></svg>';
+applyTheme();initProf();render();
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}
+</script>
+</body>
+</html>
